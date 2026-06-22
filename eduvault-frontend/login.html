@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EduVault — Login</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #0a0a0f;
+    --paper: #f5f2eb;
+    --gold: #c9a84c;
+    --gold-light: #e8c96b;
+    --rust: #c94c2e;
+    --teal: #1a6b6b;
+    --teal-light: #2a9d8f;
+    --muted: #6b6b7a;
+    --border: rgba(10,10,15,0.12);
+    --card: #ffffff;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { height: 100%; }
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--ink);
+    min-height: 100vh;
+    display: flex;
+    overflow: hidden;
+  }
+
+  /* LEFT PANEL */
+  .left-panel {
+    width: 52%;
+    background: var(--ink);
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 48px 56px;
+    overflow: hidden;
+  }
+  .left-panel::before {
+    content: '';
+    position: absolute;
+    top: -120px; left: -120px;
+    width: 500px; height: 500px;
+    background: radial-gradient(circle, rgba(201,168,76,0.15) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .left-panel::after {
+    content: '';
+    position: absolute;
+    bottom: -80px; right: -80px;
+    width: 400px; height: 400px;
+    background: radial-gradient(circle, rgba(26,107,107,0.2) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .logo-lockup {
+    display: flex; align-items: center; gap: 14px;
+    animation: fadeDown 0.7s ease both;
+  }
+  .logo-icon {
+    width: 44px; height: 44px;
+    background: linear-gradient(135deg, var(--gold), var(--gold-light));
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px;
+  }
+  .logo-text {
+    font-family: 'Syne', sans-serif;
+    font-size: 22px; font-weight: 800;
+    color: #fff;
+    letter-spacing: -0.5px;
+  }
+  .logo-text span { color: var(--gold); }
+
+  .hero-content {
+    flex: 1;
+    display: flex; flex-direction: column; justify-content: center;
+    animation: fadeUp 0.8s 0.2s ease both;
+  }
+  .hero-label {
+    font-size: 11px; font-weight: 500; letter-spacing: 3px;
+    color: var(--gold); text-transform: uppercase;
+    margin-bottom: 24px;
+  }
+  .hero-title {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(38px, 4vw, 58px);
+    font-weight: 800;
+    color: #fff;
+    line-height: 1.08;
+    letter-spacing: -1.5px;
+    margin-bottom: 24px;
+  }
+  .hero-title em {
+    font-style: normal;
+    background: linear-gradient(90deg, var(--gold), var(--gold-light));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .hero-desc {
+    font-size: 15px; line-height: 1.7;
+    color: rgba(255,255,255,0.5);
+    max-width: 380px;
+    margin-bottom: 48px;
+  }
+
+  .stats-row {
+    display: flex; gap: 40px;
+  }
+  .stat-item { }
+  .stat-num {
+    font-family: 'Syne', sans-serif;
+    font-size: 28px; font-weight: 800;
+    color: #fff; letter-spacing: -1px;
+  }
+  .stat-num span { color: var(--gold); }
+  .stat-label {
+    font-size: 12px; color: rgba(255,255,255,0.4);
+    margin-top: 2px;
+  }
+
+  .bottom-bar {
+    font-size: 12px; color: rgba(255,255,255,0.25);
+    animation: fadeUp 0.8s 0.4s ease both;
+  }
+  .bottom-bar a { color: rgba(255,255,255,0.4); text-decoration: none; }
+
+  /* RIGHT PANEL */
+  .right-panel {
+    width: 48%;
+    background: var(--paper);
+    display: flex; align-items: center; justify-content: center;
+    padding: 48px 40px;
+    position: relative;
+  }
+  .right-panel::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, var(--gold), var(--teal-light));
+  }
+
+  .form-card {
+    width: 100%; max-width: 400px;
+    animation: fadeUp 0.8s 0.1s ease both;
+  }
+  .form-header { margin-bottom: 36px; }
+  .form-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 30px; font-weight: 800;
+    color: var(--ink); letter-spacing: -0.8px;
+    margin-bottom: 8px;
+  }
+  .form-subtitle { font-size: 14px; color: var(--muted); }
+  .form-subtitle a { color: var(--teal); font-weight: 500; text-decoration: none; }
+  .form-subtitle a:hover { text-decoration: underline; }
+
+  .field-group { margin-bottom: 20px; }
+  .field-label {
+    display: block;
+    font-size: 12px; font-weight: 500;
+    letter-spacing: 0.5px; text-transform: uppercase;
+    color: var(--ink); margin-bottom: 8px;
+  }
+  .field-wrap { position: relative; }
+  .field-icon {
+    position: absolute; left: 14px; top: 50%;
+    transform: translateY(-50%);
+    color: var(--muted); font-size: 16px;
+    pointer-events: none;
+  }
+  input[type="email"], input[type="password"], input[type="text"], select {
+    width: 100%;
+    padding: 13px 14px 13px 42px;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    background: #fff;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    color: var(--ink);
+    transition: border-color 0.2s, box-shadow 0.2s;
+    outline: none;
+    appearance: none;
+  }
+  input:focus, select:focus {
+    border-color: var(--teal);
+    box-shadow: 0 0 0 4px rgba(26,107,107,0.1);
+  }
+  input::placeholder { color: #b0b0bc; }
+
+  .field-row {
+    display: flex; justify-content: space-between;
+    align-items: center; margin-bottom: 20px;
+  }
+  .remember-wrap {
+    display: flex; align-items: center; gap: 8px;
+    cursor: pointer;
+  }
+  .remember-wrap input[type="checkbox"] {
+    width: 16px; height: 16px; padding: 0;
+    border-radius: 4px; cursor: pointer;
+  }
+  .remember-label { font-size: 13px; color: var(--muted); }
+  .forgot-link {
+    font-size: 13px; color: var(--teal);
+    text-decoration: none; font-weight: 500;
+  }
+  .forgot-link:hover { text-decoration: underline; }
+
+  .btn-primary {
+    width: 100%;
+    padding: 14px;
+    background: var(--ink);
+    color: #fff;
+    border: none; border-radius: 10px;
+    font-family: 'Syne', sans-serif;
+    font-size: 15px; font-weight: 700;
+    letter-spacing: 0.3px;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative; overflow: hidden;
+  }
+  .btn-primary::after {
+    content: '';
+    position: absolute; inset: 0;
+    background: linear-gradient(135deg, rgba(201,168,76,0.3), transparent);
+    opacity: 0; transition: opacity 0.3s;
+  }
+  .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 8px 24px rgba(10,10,15,0.25); }
+  .btn-primary:hover::after { opacity: 1; }
+  .btn-primary:active { transform: translateY(0); }
+
+  .divider {
+    display: flex; align-items: center; gap: 16px;
+    margin: 24px 0;
+    color: var(--muted); font-size: 12px;
+  }
+  .divider::before, .divider::after {
+    content: ''; flex: 1; height: 1px;
+    background: var(--border);
+  }
+
+  .nu-badge {
+    display: flex; align-items: center;
+    gap: 10px; padding: 12px 16px;
+    background: rgba(26,107,107,0.06);
+    border: 1px solid rgba(26,107,107,0.15);
+    border-radius: 10px;
+    font-size: 12px; color: var(--teal);
+  }
+  .nu-badge strong { font-weight: 600; }
+
+  .error-msg {
+    display: none;
+    padding: 10px 14px;
+    background: rgba(201,76,46,0.08);
+    border: 1px solid rgba(201,76,46,0.2);
+    border-radius: 8px;
+    color: var(--rust);
+    font-size: 13px;
+    margin-bottom: 16px;
+  }
+  .error-msg.show { display: flex; align-items: center; gap: 8px; }
+
+  @keyframes fadeDown { from { opacity:0; transform:translateY(-16px); } to { opacity:1; transform:translateY(0); } }
+  @keyframes fadeUp { from { opacity:0; transform:translateY(20px); } to { opacity:1; transform:translateY(0); } }
+
+  /* Geometric deco */
+  .geo-1 {
+    position: absolute; bottom: 60px; left: 40px;
+    width: 60px; height: 60px;
+    border: 2px solid rgba(201,168,76,0.15);
+    border-radius: 50%;
+    animation: spin 20s linear infinite;
+  }
+  .geo-2 {
+    position: absolute; top: 100px; right: 60px;
+    width: 30px; height: 30px;
+    background: rgba(201,168,76,0.08);
+    transform: rotate(45deg);
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  @media (max-width: 768px) {
+    .left-panel { display: none; }
+    .right-panel { width: 100%; }
+  }
+</style>
+</head>
+<body>
+
+<div class="left-panel">
+  <div class="geo-1"></div>
+  <div class="geo-2"></div>
+
+  <div class="logo-lockup">
+    <div class="logo-icon">📚</div>
+    <div class="logo-text">Edu<span>Vault</span></div>
+  </div>
+
+  <div class="hero-content">
+    <div class="hero-label">FAST-NUCES · Islamabad</div>
+    <h1 class="hero-title">Your <em>academic</em><br>knowledge hub.</h1>
+    <p class="hero-desc">
+      One centralized platform to upload, discover, and download
+      learning resources. No more hunting through messaging apps
+      and scattered cloud drives.
+    </p>
+    <div class="stats-row">
+      <div class="stat-item">
+        <div class="stat-num">500<span>+</span></div>
+        <div class="stat-label">Resources</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num">12<span>+</span></div>
+        <div class="stat-label">Subjects</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num">200<span>+</span></div>
+        <div class="stat-label">Students</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="bottom-bar">
+    © 2026 EduVault · NUCES AI Department · <a href="#">Privacy</a>
+  </div>
+</div>
+
+<div class="right-panel">
+  <div class="form-card">
+    <div class="form-header">
+      <h2 class="form-title">Welcome back</h2>
+      <p class="form-subtitle">New to EduVault? <a href="signup.html">Create an account</a></p>
+    </div>
+
+    <div class="error-msg" id="errorMsg">
+      <span>⚠</span> <span id="errorText">Invalid email or password.</span>
+    </div>
+
+    <div class="field-group">
+      <label class="field-label" for="email">University Email</label>
+      <div class="field-wrap">
+        <span class="field-icon">✉</span>
+        <input type="email" id="email" placeholder="yourname@nu.edu.pk" autocomplete="email">
+      </div>
+    </div>
+
+    <div class="field-group">
+      <label class="field-label" for="password">Password</label>
+      <div class="field-wrap">
+        <span class="field-icon">🔒</span>
+        <input type="password" id="password" placeholder="Enter your password">
+      </div>
+    </div>
+
+    <div class="field-row">
+      <label class="remember-wrap">
+        <input type="checkbox"> <span class="remember-label">Remember me</span>
+      </label>
+      <a href="#" class="forgot-link">Forgot password?</a>
+    </div>
+
+    <button class="btn-primary" onclick="handleLogin()">Sign In to EduVault</button>
+
+    <div class="divider">or</div>
+
+    <div class="nu-badge">
+      🏛 <span><strong>@nu.edu.pk</strong> domain required · FAST-NUCES accounts only</span>
+    </div>
+  </div>
+</div>
+
+<script>
+const API = 'https://eduvault-backend-production-2202.up.railway.app/api';
+
+async function handleLogin() {
+  const email = document.getElementById('email').value.trim();
+  const password = document.getElementById('password').value;
+  const err = document.getElementById('errorMsg');
+  const errText = document.getElementById('errorText');
+  err.classList.remove('show');
+
+  if (!email || !password) { errText.textContent = 'Please fill in all fields.'; err.classList.add('show'); return; }
+  if (!email.endsWith('@nu.edu.pk')) { errText.textContent = 'Only @nu.edu.pk university emails are permitted.'; err.classList.add('show'); return; }
+
+  const btn = document.querySelector('.btn-primary');
+  btn.textContent = 'Signing in…'; btn.disabled = true;
+
+  try {
+    const res = await fetch(`${API}/auth/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, password })
+    });
+    const data = await res.json();
+
+    if (!res.ok) {
+      errText.textContent = data.message || 'Invalid email or password.';
+      err.classList.add('show');
+      btn.textContent = 'Sign In to EduVault'; btn.disabled = false;
+      return;
+    }
+
+    localStorage.setItem('ev_token', data.token);
+    localStorage.setItem('ev_user', JSON.stringify(data.user));
+    window.location.href = 'dashboard.html';
+
+  } catch (e) {
+    errText.textContent = 'Could not connect to server. Make sure the backend is running.';
+    err.classList.add('show');
+    btn.textContent = 'Sign In to EduVault'; btn.disabled = false;
+  }
+}
+
+document.addEventListener('keydown', e => { if (e.key === 'Enter') handleLogin(); });
+</script>
+</body>
+</html>

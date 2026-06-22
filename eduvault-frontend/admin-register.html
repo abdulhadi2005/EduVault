@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EduVault — Admin Registration</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #0a0a0f; --paper: #f5f2eb; --gold: #c9a84c; --gold-light: #e8c96b;
+    --rust: #c94c2e; --teal: #1a6b6b; --teal-light: #2a9d8f;
+    --muted: #6b6b7a; --border: rgba(10,10,15,0.12);
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'DM Sans', sans-serif; background: var(--ink); min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 40px 20px; }
+  body::before { content: ''; position: fixed; inset: 0; background: radial-gradient(circle at 20% 50%, rgba(201,168,76,0.08) 0%, transparent 50%), radial-gradient(circle at 80% 20%, rgba(26,107,107,0.1) 0%, transparent 50%); pointer-events: none; }
+
+  .card { background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); border-radius: 20px; padding: 44px; width: 100%; max-width: 480px; position: relative; z-index: 1; animation: fadeUp 0.6s ease both; }
+
+  .logo { display: flex; align-items: center; gap: 12px; margin-bottom: 32px; }
+  .logo-ico { width: 40px; height: 40px; background: linear-gradient(135deg, var(--gold), var(--gold-light)); border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 18px; }
+  .logo-text { font-family: 'Syne', sans-serif; font-size: 20px; font-weight: 800; color: #fff; }
+  .logo-text span { color: var(--gold); }
+
+  .page-title { font-family: 'Syne', sans-serif; font-size: 26px; font-weight: 800; color: #fff; margin-bottom: 6px; }
+  .page-sub { font-size: 13px; color: rgba(255,255,255,0.35); margin-bottom: 28px; }
+
+  .warning-box { background: rgba(201,168,76,0.1); border: 1px solid rgba(201,168,76,0.25); border-radius: 10px; padding: 12px 16px; margin-bottom: 24px; font-size: 13px; color: rgba(201,168,76,0.9); line-height: 1.5; }
+
+  .field-group { margin-bottom: 16px; }
+  .field-label { display: block; font-size: 11px; font-weight: 600; letter-spacing: 0.8px; text-transform: uppercase; color: rgba(255,255,255,0.5); margin-bottom: 7px; }
+  .field-wrap { position: relative; }
+  .field-icon { position: absolute; left: 13px; top: 50%; transform: translateY(-50%); font-size: 15px; pointer-events: none; }
+  input, select { width: 100%; padding: 12px 12px 12px 40px; border: 1.5px solid rgba(255,255,255,0.1); border-radius: 10px; background: rgba(255,255,255,0.05); font-family: 'DM Sans', sans-serif; font-size: 14px; color: #fff; outline: none; transition: all 0.2s; appearance: none; }
+  input::placeholder { color: rgba(255,255,255,0.2); }
+  input:focus, select:focus { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(201,168,76,0.1); }
+  select option { background: #1a1a2e; color: #fff; }
+
+  .error-banner { display: none; padding: 10px 14px; margin-bottom: 14px; background: rgba(201,76,46,0.1); border: 1px solid rgba(201,76,46,0.25); border-radius: 8px; color: #e88070; font-size: 13px; }
+  .error-banner.show { display: block; }
+
+  .btn { width: 100%; padding: 14px; background: linear-gradient(135deg, var(--gold), var(--gold-light)); color: var(--ink); border: none; border-radius: 10px; font-family: 'Syne', sans-serif; font-size: 15px; font-weight: 800; cursor: pointer; transition: all 0.2s; margin-top: 8px; }
+  .btn:hover { transform: translateY(-1px); box-shadow: 0 8px 24px rgba(201,168,76,0.3); }
+  .btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+
+  .login-link { text-align: center; margin-top: 20px; font-size: 13px; color: rgba(255,255,255,0.3); }
+  .login-link a { color: var(--gold); text-decoration: none; font-weight: 600; }
+
+  .success-overlay { display: none; position: fixed; inset: 0; background: rgba(10,10,15,0.85); backdrop-filter: blur(10px); z-index: 200; align-items: center; justify-content: center; }
+  .success-overlay.show { display: flex; }
+  .success-card { background: #1a1a2e; border: 1px solid rgba(255,255,255,0.1); border-radius: 20px; padding: 44px; text-align: center; max-width: 360px; width: 90%; animation: scaleIn 0.4s cubic-bezier(0.175,0.885,0.32,1.275) both; }
+  .success-ico { font-size: 56px; margin-bottom: 16px; }
+  .success-title { font-family: 'Syne', sans-serif; font-size: 22px; font-weight: 800; color: #fff; margin-bottom: 8px; }
+  .success-msg { font-size: 14px; color: rgba(255,255,255,0.4); margin-bottom: 24px; line-height: 1.6; }
+  .btn-goto { display: inline-block; padding: 12px 28px; background: var(--gold); color: var(--ink); border-radius: 8px; font-family: 'Syne', sans-serif; font-size: 14px; font-weight: 800; text-decoration: none; }
+
+  @keyframes fadeUp { from { opacity:0; transform:translateY(20px); } to { opacity:1; transform:translateY(0); } }
+  @keyframes scaleIn { from { opacity:0; transform:scale(0.85); } to { opacity:1; transform:scale(1); } }
+</style>
+</head>
+<body>
+
+<div class="card">
+  <div class="logo">
+    <div class="logo-ico">📚</div>
+    <div class="logo-text">Edu<span>Vault</span> <span style="font-size:13px;color:rgba(255,255,255,0.3);font-weight:400">Admin</span></div>
+  </div>
+
+  <div class="page-title">Create Admin Account</div>
+  <div class="page-sub">Restricted access — coordinator registration only</div>
+
+  <div class="warning-box">
+    ⚠ This page is for authorized coordinators only. You need the admin secret key to register.
+  </div>
+
+  <div class="error-banner" id="errBanner"><span id="errMsg"></span></div>
+
+  <div class="field-group">
+    <label class="field-label">First Name *</label>
+    <div class="field-wrap"><span class="field-icon">👤</span><input type="text" id="firstName" placeholder="e.g. Ahmed"></div>
+  </div>
+  <div class="field-group">
+    <label class="field-label">Last Name *</label>
+    <div class="field-wrap"><span class="field-icon">👤</span><input type="text" id="lastName" placeholder="e.g. Khan"></div>
+  </div>
+  <div class="field-group">
+    <label class="field-label">University Email *</label>
+    <div class="field-wrap"><span class="field-icon">✉</span><input type="email" id="email" placeholder="coordinator@nu.edu.pk"></div>
+  </div>
+  <div class="field-group">
+    <label class="field-label">Assigned Subject *</label>
+    <div class="field-wrap">
+      <span class="field-icon">📚</span>
+      <select id="subject">
+        <option value="">— Select Your Subject —</option>
+        <option value="AI">Artificial Intelligence</option>
+        <option value="DS">Data Structures</option>
+        <option value="SE">Software Engineering</option>
+        <option value="DB">Databases</option>
+        <option value="OS">Operating Systems</option>
+        <option value="CN">Computer Networks</option>
+        <option value="ML">Machine Learning</option>
+        <option value="Other">Other</option>
+      </select>
+    </div>
+  </div>
+  <div class="field-group">
+    <label class="field-label">Password *</label>
+    <div class="field-wrap"><span class="field-icon">🔒</span><input type="password" id="password" placeholder="Minimum 8 characters"></div>
+  </div>
+  <div class="field-group">
+    <label class="field-label">Admin Secret Key *</label>
+    <div class="field-wrap"><span class="field-icon">🗝</span><input type="password" id="secretKey" placeholder="Provided by system administrator"></div>
+  </div>
+
+  <button class="btn" id="registerBtn" onclick="handleRegister()">Create Admin Account</button>
+  <div class="login-link">Already registered? <a href="admin-login.html">Sign in</a></div>
+</div>
+
+<div class="success-overlay" id="successOverlay">
+  <div class="success-card">
+    <div class="success-ico">🎉</div>
+    <div class="success-title">Admin Account Created!</div>
+    <p class="success-msg">Your coordinator account is ready. Sign in to access the admin panel.</p>
+    <a href="admin-login.html" class="btn-goto">Sign In Now</a>
+  </div>
+</div>
+
+<script>
+const API = 'https://eduvault-backend-production-2202.up.railway.app/api';
+
+function showErr(msg) {
+  const b = document.getElementById('errBanner');
+  document.getElementById('errMsg').textContent = msg;
+  b.classList.add('show');
+}
+function clearErr() { document.getElementById('errBanner').classList.remove('show'); }
+
+async function handleRegister() {
+  clearErr();
+  const first_name = document.getElementById('firstName').value.trim();
+  const last_name = document.getElementById('lastName').value.trim();
+  const email = document.getElementById('email').value.trim();
+  const assigned_subject = document.getElementById('subject').value;
+  const password = document.getElementById('password').value;
+  const secret_key = document.getElementById('secretKey').value;
+
+  if (!first_name || !last_name) { showErr('Please enter your full name.'); return; }
+  if (!email || !email.endsWith('@nu.edu.pk')) { showErr('Only @nu.edu.pk emails are permitted.'); return; }
+  if (!assigned_subject) { showErr('Please select your assigned subject.'); return; }
+  if (password.length < 8) { showErr('Password must be at least 8 characters.'); return; }
+  if (!secret_key) { showErr('Admin secret key is required.'); return; }
+
+  const btn = document.getElementById('registerBtn');
+  btn.textContent = 'Creating account…'; btn.disabled = true;
+
+  try {
+    const res = await fetch(`${API}/admin/register`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ first_name, last_name, email, password, assigned_subject, secret_key })
+    });
+    const data = await res.json();
+    if (!res.ok) { showErr(data.message); btn.textContent = 'Create Admin Account'; btn.disabled = false; return; }
+    document.getElementById('successOverlay').classList.add('show');
+  } catch (e) {
+    showErr('Could not connect to server. Make sure the backend is running.');
+    btn.textContent = 'Create Admin Account'; btn.disabled = false;
+  }
+}
+</script>
+</body>
+</html>

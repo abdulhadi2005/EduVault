@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EduVault — Upload Resource</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #0a0a0f;
+    --paper: #f5f2eb;
+    --gold: #c9a84c;
+    --gold-light: #e8c96b;
+    --teal: #1a6b6b;
+    --teal-light: #2a9d8f;
+    --rust: #c94c2e;
+    --muted: #6b6b7a;
+    --border: rgba(10,10,15,0.1);
+    --sidebar-w: 260px;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--paper);
+    display: flex;
+    overflow: hidden;
+  }
+
+  /* SIDEBAR */
+  .sidebar {
+    width: var(--sidebar-w);
+    background: var(--ink);
+    height: 100vh;
+    display: flex; flex-direction: column;
+    padding: 28px 20px;
+    flex-shrink: 0; position: relative; overflow: hidden;
+  }
+  .sidebar::before {
+    content: ''; position: absolute; bottom: -80px; left: -80px;
+    width: 300px; height: 300px;
+    background: radial-gradient(circle, rgba(26,107,107,0.15) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .logo-wrap {
+    display: flex; align-items: center; gap: 12px; margin-bottom: 36px; padding: 0 8px;
+  }
+  .logo-ico {
+    width: 38px; height: 38px;
+    background: linear-gradient(135deg, var(--gold), var(--gold-light));
+    border-radius: 9px; display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0;
+  }
+  .logo-name { font-family: 'Syne', sans-serif; font-size: 20px; font-weight: 800; color: #fff; }
+  .logo-name span { color: var(--gold); }
+  .nav-section { margin-bottom: 24px; }
+  .nav-label {
+    font-size: 10px; font-weight: 600; letter-spacing: 1.5px; text-transform: uppercase;
+    color: rgba(255,255,255,0.25); padding: 0 8px; margin-bottom: 8px;
+  }
+  .nav-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 12px; border-radius: 9px;
+    cursor: pointer; transition: all 0.18s;
+    color: rgba(255,255,255,0.5); font-size: 14px;
+    margin-bottom: 2px; text-decoration: none;
+  }
+  .nav-item:hover { background: rgba(255,255,255,0.07); color: #fff; }
+  .nav-item.active { background: rgba(201,168,76,0.12); color: var(--gold); font-weight: 500; }
+  .nav-item .nav-ico { font-size: 16px; width: 20px; text-align: center; }
+  .sidebar-bottom {
+    margin-top: auto; border-top: 1px solid rgba(255,255,255,0.08); padding-top: 16px;
+  }
+  .user-chip {
+    display: flex; align-items: center; gap: 10px; padding: 10px 12px;
+    border-radius: 10px; background: rgba(255,255,255,0.05);
+  }
+  .user-avatar {
+    width: 34px; height: 34px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--teal), var(--teal-light));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px; font-weight: 700; color: #fff; font-family: 'Syne', sans-serif; flex-shrink: 0;
+  }
+  .user-info { flex: 1; min-width: 0; }
+  .user-name { font-size: 13px; font-weight: 600; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .user-role { font-size: 11px; color: rgba(255,255,255,0.35); }
+  .logout-btn { background: none; border: none; color: rgba(255,255,255,0.3); cursor: pointer; font-size: 16px; transition: color 0.2s; padding: 4px; }
+  .logout-btn:hover { color: var(--rust); }
+
+  /* MAIN */
+  .main { flex: 1; height: 100vh; overflow-y: auto; }
+
+  .topbar {
+    background: var(--paper); border-bottom: 1px solid var(--border);
+    padding: 18px 32px; display: flex; align-items: center; gap: 16px;
+    position: sticky; top: 0; z-index: 10;
+  }
+  .back-btn {
+    display: flex; align-items: center; gap: 6px;
+    font-size: 14px; color: var(--muted); cursor: pointer;
+    text-decoration: none; transition: color 0.2s;
+  }
+  .back-btn:hover { color: var(--ink); }
+  .topbar-title {
+    font-family: 'Syne', sans-serif; font-size: 20px; font-weight: 800;
+    color: var(--ink); letter-spacing: -0.4px;
+  }
+
+  .content { padding: 32px; max-width: 860px; margin: 0 auto; }
+
+  .page-intro { margin-bottom: 32px; animation: fadeUp 0.5s ease both; }
+  .page-intro h2 {
+    font-family: 'Syne', sans-serif; font-size: 28px; font-weight: 800;
+    color: var(--ink); letter-spacing: -0.6px; margin-bottom: 6px;
+  }
+  .page-intro p { font-size: 14px; color: var(--muted); }
+
+  /* FORM LAYOUT */
+  .upload-layout { display: grid; grid-template-columns: 1fr 340px; gap: 24px; }
+
+  .form-panel {
+    background: #fff; border-radius: 16px; border: 1px solid var(--border);
+    padding: 28px; animation: fadeUp 0.5s 0.05s ease both;
+  }
+  .panel-title {
+    font-family: 'Syne', sans-serif; font-size: 15px; font-weight: 800;
+    color: var(--ink); letter-spacing: -0.2px; margin-bottom: 20px;
+    padding-bottom: 14px; border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; gap: 8px;
+  }
+
+  .field-group { margin-bottom: 18px; }
+  .field-label {
+    display: block; font-size: 11px; font-weight: 600; letter-spacing: 0.8px;
+    text-transform: uppercase; color: var(--ink); margin-bottom: 7px;
+  }
+  .field-label .req { color: var(--rust); margin-left: 2px; }
+  .field-wrap { position: relative; }
+  .field-icon { position: absolute; left: 13px; top: 50%; transform: translateY(-50%); font-size: 15px; pointer-events: none; }
+  input[type="text"], input[type="url"], textarea, select {
+    width: 100%; padding: 12px 12px 12px 40px;
+    border: 1.5px solid var(--border); border-radius: 10px;
+    background: #fff; font-family: 'DM Sans', sans-serif; font-size: 14px;
+    color: var(--ink); transition: all 0.2s; outline: none; appearance: none;
+  }
+  textarea {
+    min-height: 90px; resize: vertical; padding-top: 12px; line-height: 1.5;
+  }
+  input:focus, select:focus, textarea:focus {
+    border-color: var(--teal); box-shadow: 0 0 0 3px rgba(26,107,107,0.1);
+  }
+  input::placeholder, textarea::placeholder { color: #c0bdb6; }
+  select { cursor: pointer; }
+  .select-arr { position: absolute; right: 13px; top: 50%; transform: translateY(-50%); pointer-events: none; font-size: 12px; }
+
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+  /* DROPZONE */
+  .dropzone {
+    border: 2px dashed rgba(26,107,107,0.3); border-radius: 14px;
+    padding: 40px 24px; text-align: center; cursor: pointer;
+    transition: all 0.25s; background: rgba(26,107,107,0.03); position: relative;
+  }
+  .dropzone:hover, .dropzone.drag-over {
+    border-color: var(--teal); background: rgba(26,107,107,0.06);
+  }
+  .dropzone.has-file { border-color: var(--gold); background: rgba(201,168,76,0.04); }
+  .dz-icon { font-size: 40px; margin-bottom: 12px; }
+  .dz-text { font-size: 15px; font-weight: 600; color: var(--ink); margin-bottom: 4px; font-family: 'Syne', sans-serif; }
+  .dz-sub { font-size: 12px; color: var(--muted); }
+  .dz-types {
+    display: flex; justify-content: center; gap: 8px; margin-top: 16px; flex-wrap: wrap;
+  }
+  .dz-type {
+    font-size: 11px; padding: 4px 10px; border-radius: 5px;
+    background: rgba(10,10,15,0.06); color: var(--muted); font-weight: 500;
+  }
+  input[type="file"] { display: none; }
+
+  .file-preview {
+    display: none; align-items: center; gap: 14px;
+    padding: 14px; background: rgba(201,168,76,0.06);
+    border: 1.5px solid rgba(201,168,76,0.3); border-radius: 10px; margin-top: 12px;
+  }
+  .file-preview.show { display: flex; }
+  .file-prev-ico { font-size: 28px; }
+  .file-prev-info { flex: 1; }
+  .file-prev-name { font-size: 14px; font-weight: 600; color: var(--ink); }
+  .file-prev-size { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .file-remove {
+    background: none; border: none; font-size: 18px; cursor: pointer;
+    color: var(--muted); transition: color 0.2s;
+  }
+  .file-remove:hover { color: var(--rust); }
+
+  /* PROGRESS */
+  .progress-wrap {
+    display: none; margin-top: 16px;
+  }
+  .progress-wrap.show { display: block; }
+  .progress-header { display: flex; justify-content: space-between; margin-bottom: 8px; }
+  .progress-label { font-size: 13px; font-weight: 600; color: var(--ink); }
+  .progress-pct { font-size: 13px; color: var(--teal); font-weight: 700; }
+  .progress-track {
+    height: 6px; background: rgba(10,10,15,0.08); border-radius: 3px; overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%; width: 0; border-radius: 3px;
+    background: linear-gradient(90deg, var(--teal), var(--teal-light));
+    transition: width 0.15s ease;
+  }
+  .progress-steps { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .p-step {
+    font-size: 11px; padding: 3px 10px; border-radius: 20px;
+    background: rgba(10,10,15,0.06); color: var(--muted);
+    transition: all 0.3s;
+  }
+  .p-step.done { background: rgba(26,107,107,0.1); color: var(--teal); }
+  .p-step.active { background: var(--teal); color: #fff; }
+
+  /* SIDE PANEL */
+  .side-column { display: flex; flex-direction: column; gap: 16px; }
+  .info-panel {
+    background: #fff; border-radius: 16px; border: 1px solid var(--border); padding: 22px;
+    animation: fadeUp 0.5s 0.1s ease both;
+  }
+  .info-panel .panel-title { font-size: 14px; margin-bottom: 16px; padding-bottom: 12px; }
+
+  .guideline-list { display: flex; flex-direction: column; gap: 12px; }
+  .guideline-item { display: flex; gap: 10px; }
+  .gl-ico {
+    width: 28px; height: 28px; flex-shrink: 0; border-radius: 7px;
+    display: flex; align-items: center; justify-content: center; font-size: 14px;
+  }
+  .gl-title { font-size: 13px; font-weight: 600; color: var(--ink); margin-bottom: 2px; }
+  .gl-desc { font-size: 11px; color: var(--muted); line-height: 1.4; }
+
+  .nfr-list { display: flex; flex-direction: column; gap: 8px; }
+  .nfr-item {
+    display: flex; align-items: flex-start; gap: 8px;
+    padding: 10px; background: var(--paper); border-radius: 8px;
+  }
+  .nfr-ico { font-size: 14px; margin-top: 1px; }
+  .nfr-text { font-size: 12px; color: var(--muted); line-height: 1.4; }
+  .nfr-text strong { color: var(--ink); }
+
+  /* SUBMIT */
+  .btn-submit {
+    width: 100%; padding: 15px;
+    background: var(--ink); color: #fff; border: none; border-radius: 12px;
+    font-family: 'Syne', sans-serif; font-size: 15px; font-weight: 700;
+    cursor: pointer; transition: all 0.2s;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    position: relative; overflow: hidden;
+  }
+  .btn-submit::after {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(135deg, rgba(201,168,76,0.3), transparent);
+    opacity: 0; transition: opacity 0.3s;
+  }
+  .btn-submit:hover { transform: translateY(-1px); box-shadow: 0 8px 24px rgba(10,10,15,0.2); }
+  .btn-submit:hover::after { opacity: 1; }
+  .btn-submit:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+
+  .error-banner {
+    display: none; padding: 10px 14px; margin-bottom: 14px;
+    background: rgba(201,76,46,0.07); border: 1px solid rgba(201,76,46,0.18);
+    border-radius: 8px; color: var(--rust); font-size: 13px;
+    align-items: center; gap: 8px;
+  }
+  .error-banner.show { display: flex; }
+
+  /* SUCCESS */
+  .success-overlay {
+    display: none; position: fixed; inset: 0;
+    background: rgba(10,10,15,0.75); backdrop-filter: blur(10px);
+    z-index: 200; align-items: center; justify-content: center;
+  }
+  .success-overlay.show { display: flex; }
+  .success-card {
+    background: #fff; border-radius: 20px; padding: 48px;
+    text-align: center; max-width: 380px; width: 90%;
+    animation: scaleIn 0.4s cubic-bezier(0.175,0.885,0.32,1.275) both;
+  }
+  .success-icon { font-size: 64px; margin-bottom: 16px; }
+  .success-title { font-family: 'Syne', sans-serif; font-size: 24px; font-weight: 800; color: var(--ink); margin-bottom: 8px; }
+  .success-msg { font-size: 14px; color: var(--muted); line-height: 1.6; margin-bottom: 28px; }
+  .success-actions { display: flex; gap: 12px; justify-content: center; }
+  .btn-go { padding: 11px 24px; border-radius: 8px; font-family: 'Syne', sans-serif; font-size: 14px; font-weight: 700; text-decoration: none; transition: all 0.2s; }
+  .btn-go.primary { background: var(--teal); color: #fff; }
+  .btn-go.secondary { background: var(--paper); color: var(--ink); border: 1.5px solid var(--border); }
+  .btn-go:hover { opacity: 0.85; }
+
+  @keyframes fadeUp { from { opacity:0; transform:translateY(16px); } to { opacity:1; transform:translateY(0); } }
+  @keyframes scaleIn { from { opacity:0; transform:scale(0.8); } to { opacity:1; transform:scale(1); } }
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<nav class="sidebar">
+  <div class="logo-wrap">
+    <div class="logo-ico">📚</div>
+    <div class="logo-name">Edu<span>Vault</span></div>
+  </div>
+  <div class="nav-section">
+    <div class="nav-label">Main</div>
+    <a href="dashboard.html" class="nav-item"><span class="nav-ico">🏠</span> Dashboard</a>
+    <a href="categories.html" class="nav-item"><span class="nav-ico">📂</span> Browse Categories</a>
+    <a href="upload.html" class="nav-item active"><span class="nav-ico">⬆</span> Upload Resource</a>
+  </div>
+  <div class="nav-section">
+    <div class="nav-label">My Library</div>
+    <a href="bookmarks.html" class="nav-item"><span class="nav-ico">🔖</span> My Bookmarks</a>
+  </div>
+  <div class="sidebar-bottom">
+    <div class="user-chip">
+      <div class="user-avatar" id="userAv">U</div>
+      <div class="user-info">
+        <div class="user-name" id="userName">Loading…</div>
+        <div class="user-role" id="userRole">Student</div>
+      </div>
+      <button class="logout-btn" onclick="logout()">⏻</button>
+    </div>
+  </div>
+</nav>
+
+<!-- MAIN -->
+<div class="main">
+  <div class="topbar">
+    <a href="dashboard.html" class="back-btn">← Back</a>
+    <div class="topbar-title">Upload Resource</div>
+  </div>
+
+  <div class="content">
+    <div class="page-intro">
+      <h2>Share a Learning Resource</h2>
+      <p>Upload PDFs, documents, or presentations — properly categorized so everyone benefits.</p>
+    </div>
+
+    <div class="upload-layout">
+      <!-- LEFT FORM -->
+      <div>
+        <div class="form-panel">
+          <div class="panel-title">📋 Resource Details</div>
+
+          <div class="error-banner" id="errBanner"><span>⚠</span><span id="errMsg">Please fix errors.</span></div>
+
+          <div class="field-group">
+            <label class="field-label">Resource Title <span class="req">*</span></label>
+            <div class="field-wrap">
+              <span class="field-icon">📌</span>
+              <input type="text" id="resTitle" placeholder="e.g. Neural Networks Lecture Notes — Week 5">
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label">Description <span class="req">*</span></label>
+            <div class="field-wrap">
+              <span class="field-icon" style="top:18px">📝</span>
+              <textarea id="resDesc" placeholder="Briefly describe what this resource covers, its source, and who it's most useful for…"></textarea>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="field-group">
+              <label class="field-label">Subject <span class="req">*</span></label>
+              <div class="field-wrap">
+                <span class="field-icon">🏷</span>
+                <select id="resSubject">
+                  <option value="">— Select Subject —</option>
+                  <option value="AI">Artificial Intelligence</option>
+                  <option value="DS">Data Structures & Algorithms</option>
+                  <option value="SE">Software Engineering</option>
+                  <option value="DB">Database Systems</option>
+                  <option value="OS">Operating Systems</option>
+                  <option value="CN">Computer Networks</option>
+                  <option value="ML">Machine Learning</option>
+                  <option value="HCI">Human-Computer Interaction</option>
+                  <option value="Other">Other</option>
+                </select>
+                <span class="select-arr">▾</span>
+              </div>
+            </div>
+            <div class="field-group">
+              <label class="field-label">Topic / Chapter <span class="req">*</span></label>
+              <div class="field-wrap">
+                <span class="field-icon">📖</span>
+                <input type="text" id="resTopic" placeholder="e.g. Backpropagation">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-panel" style="margin-top:16px">
+          <div class="panel-title">📁 File Upload</div>
+
+          <div class="dropzone" id="dropzone" onclick="document.getElementById('fileInput').click()"
+            ondragover="handleDrag(event,true)" ondragleave="handleDrag(event,false)" ondrop="handleDrop(event)">
+            <div class="dz-icon" id="dzIcon">📂</div>
+            <div class="dz-text" id="dzText">Drag & drop your file here</div>
+            <div class="dz-sub" id="dzSub">or click to browse from your computer</div>
+            <div class="dz-types">
+              <span class="dz-type">PDF</span>
+              <span class="dz-type">DOC / DOCX</span>
+              <span class="dz-type">PPT / PPTX</span>
+              <span class="dz-type">max 50 MB</span>
+            </div>
+          </div>
+          <input type="file" id="fileInput" accept=".pdf,.doc,.docx,.ppt,.pptx" onchange="handleFile(this.files[0])">
+
+          <div class="file-preview" id="filePreview">
+            <div class="file-prev-ico" id="fileIco">📄</div>
+            <div class="file-prev-info">
+              <div class="file-prev-name" id="fileName"></div>
+              <div class="file-prev-size" id="fileSize"></div>
+            </div>
+            <button class="file-remove" onclick="removeFile()">✕</button>
+          </div>
+
+          <div class="progress-wrap" id="progressWrap">
+            <div class="progress-header">
+              <span class="progress-label" id="progressLabel">Uploading…</span>
+              <span class="progress-pct" id="progressPct">0%</span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill" id="progressFill"></div>
+            </div>
+            <div class="progress-steps">
+              <span class="p-step" id="ps1">Validating</span>
+              <span class="p-step" id="ps2">Uploading</span>
+              <span class="p-step" id="ps3">Processing</span>
+              <span class="p-step" id="ps4">Complete</span>
+            </div>
+          </div>
+
+          <div id="errBanner" style="display:none;padding:10px 14px;margin-bottom:12px;background:rgba(201,76,46,0.07);border:1px solid rgba(201,76,46,0.2);border-radius:8px;color:#c94c2e;font-size:13px;">
+            ⚠ <span id="errMsg"></span>
+          </div>
+
+          <div style="margin-top: 20px;">
+            <button class="btn-submit" id="submitBtn" onclick="handleUpload()">
+              <span>⬆</span> Upload Resource
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- SIDE COLUMN -->
+      <div class="side-column">
+        <div class="info-panel">
+          <div class="panel-title">📌 Upload Guidelines</div>
+          <div class="guideline-list">
+            <div class="guideline-item">
+              <div class="gl-ico" style="background:rgba(201,168,76,0.1)">✅</div>
+              <div>
+                <div class="gl-title">Original Materials</div>
+                <div class="gl-desc">Upload lecture notes, summaries, or assignments you've personally created or have permission to share.</div>
+              </div>
+            </div>
+            <div class="guideline-item">
+              <div class="gl-ico" style="background:rgba(26,107,107,0.1)">🏷</div>
+              <div>
+                <div class="gl-title">Proper Categorization</div>
+                <div class="gl-desc">Select the correct subject and topic to help classmates find your resource easily.</div>
+              </div>
+            </div>
+            <div class="guideline-item">
+              <div class="gl-ico" style="background:rgba(201,76,46,0.1)">🚫</div>
+              <div>
+                <div class="gl-title">No Duplicates</div>
+                <div class="gl-desc">Check if similar content already exists before uploading to keep the repository clean.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="info-panel">
+          <div class="panel-title">🔒 Technical Requirements</div>
+          <div class="nfr-list">
+            <div class="nfr-item">
+              <span class="nfr-ico">📦</span>
+              <span class="nfr-text"><strong>Max file size:</strong> 50 MB per upload</span>
+            </div>
+            <div class="nfr-item">
+              <span class="nfr-ico">📄</span>
+              <span class="nfr-text"><strong>Formats:</strong> PDF, DOC, DOCX, PPT, PPTX</span>
+            </div>
+            <div class="nfr-item">
+              <span class="nfr-ico">⚡</span>
+              <span class="nfr-text"><strong>Upload time:</strong> ≤ 5 seconds for 50 MB files</span>
+            </div>
+            <div class="nfr-item">
+              <span class="nfr-ico">🛡</span>
+              <span class="nfr-text"><strong>Moderation:</strong> All uploads reviewed by admin before publishing</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SUCCESS OVERLAY -->
+<div class="success-overlay" id="successOverlay">
+  <div class="success-card">
+    <div class="success-icon">🚀</div>
+    <div class="success-title">Uploaded Successfully!</div>
+    <p class="success-msg">Your resource has been submitted and is now visible in the repository. Thank you for contributing to EduVault!</p>
+    <div class="success-actions">
+      <a href="dashboard.html" class="btn-go primary">View Dashboard</a>
+      <a href="upload.html" class="btn-go secondary">Upload Another</a>
+    </div>
+  </div>
+</div>
+
+<script>
+let selectedFile = null;
+
+function handleDrag(e, enter) {
+  e.preventDefault();
+  document.getElementById('dropzone').classList.toggle('drag-over', enter);
+}
+
+function handleDrop(e) {
+  e.preventDefault();
+  document.getElementById('dropzone').classList.remove('drag-over');
+  const f = e.dataTransfer.files[0];
+  if (f) handleFile(f);
+}
+
+function handleFile(f) {
+  if (!f) return;
+  const allowed = ['application/pdf','application/msword',
+    'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+    'application/vnd.ms-powerpoint',
+    'application/vnd.openxmlformats-officedocument.presentationml.presentation'];
+  const ext = f.name.split('.').pop().toLowerCase();
+  const validExt = ['pdf','doc','docx','ppt','pptx'];
+
+  if (!validExt.includes(ext)) {
+    showErr('Unsupported file type. Please upload PDF, DOC, DOCX, PPT, or PPTX only.');
+    return;
+  }
+  if (f.size > 50 * 1024 * 1024) {
+    showErr('File exceeds 50 MB limit. Please compress or split the file.');
+    return;
+  }
+
+  selectedFile = f;
+  const icons = { pdf:'📄', doc:'📝', docx:'📝', ppt:'📊', pptx:'📊' };
+  document.getElementById('dzIcon').textContent = icons[ext] || '📄';
+  document.getElementById('dzText').textContent = 'File selected ✓';
+  document.getElementById('dzSub').textContent = 'Click to replace';
+  document.getElementById('dropzone').classList.add('has-file');
+
+  document.getElementById('fileIco').textContent = icons[ext] || '📄';
+  document.getElementById('fileName').textContent = f.name;
+  document.getElementById('fileSize').textContent = (f.size / (1024*1024)).toFixed(2) + ' MB';
+  document.getElementById('filePreview').classList.add('show');
+}
+
+function removeFile() {
+  selectedFile = null;
+  document.getElementById('fileInput').value = '';
+  document.getElementById('filePreview').classList.remove('show');
+  document.getElementById('dropzone').classList.remove('has-file');
+  document.getElementById('dzIcon').textContent = '📂';
+  document.getElementById('dzText').textContent = 'Drag & drop your file here';
+  document.getElementById('dzSub').textContent = 'or click to browse from your computer';
+}
+
+function showErr(msg) {
+  const banner = document.getElementById('errBanner');
+  document.getElementById('errMsg').textContent = msg;
+  banner.style.display = 'block';
+  banner.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+async function handleUpload() {
+  document.getElementById('errBanner').style.display = 'none';
+  const title = document.getElementById('resTitle').value.trim();
+  const desc = document.getElementById('resDesc').value.trim();
+  const subject = document.getElementById('resSubject').value;
+  const topic = document.getElementById('resTopic').value.trim();
+
+  if (!title) return showErr('Resource title is required.');
+  if (!desc) return showErr('Please add a description.');
+  if (!subject) return showErr('Please select a subject.');
+  if (!topic) return showErr('Please enter a topic or chapter name.');
+  if (!selectedFile) return showErr('Please select a file to upload.');
+
+  const btn = document.getElementById('submitBtn');
+  btn.disabled = true; btn.textContent = 'Uploading…';
+
+  const pw = document.getElementById('progressWrap');
+  pw.classList.add('show');
+
+  // Animate progress steps visually
+  const steps = [
+    { id:'ps1', label:'Validating file…', pct:20, duration:400 },
+    { id:'ps2', label:'Uploading to server…', pct:65, duration:0 },
+    { id:'ps3', label:'Processing & indexing…', pct:90, duration:0 },
+    { id:'ps4', label:'Complete!', pct:100, duration:0 },
+  ];
+
+  // Step 1: Validate visually
+  document.getElementById('progressLabel').textContent = steps[0].label;
+  document.getElementById('progressPct').textContent = '20%';
+  document.getElementById('progressFill').style.width = '20%';
+  document.getElementById('ps1').classList.add('active', 'done');
+
+  await new Promise(r => setTimeout(r, 400));
+
+  // Step 2: Actually upload via API
+  document.getElementById('progressLabel').textContent = steps[1].label;
+  document.getElementById('progressPct').textContent = '65%';
+  document.getElementById('progressFill').style.width = '65%';
+  document.getElementById('ps2').classList.add('active', 'done');
+
+  const formData = new FormData();
+  formData.append('title', title);
+  formData.append('description', desc);
+  formData.append('subject', subject);
+  formData.append('topic', topic);
+  formData.append('file', selectedFile);
+
+  try {
+    const res = await fetch('https://eduvault-backend-production-2202.up.railway.app/api/resources/upload', {
+      method: 'POST',
+      headers: { 'Authorization': `Bearer ${localStorage.getItem('ev_token')}` },
+      body: formData
+    });
+    const data = await res.json();
+
+    if (!res.ok) {
+      document.getElementById('errMsg').textContent = data.message || 'Upload failed.';
+      document.getElementById('errBanner').style.display = 'block';
+      btn.disabled = false; btn.textContent = '⬆ Upload Resource';
+      pw.classList.remove('show');
+      return;
+    }
+
+    // Step 3 & 4: finish animation
+    document.getElementById('progressLabel').textContent = steps[2].label;
+    document.getElementById('progressPct').textContent = '90%';
+    document.getElementById('progressFill').style.width = '90%';
+    document.getElementById('ps3').classList.add('active', 'done');
+    await new Promise(r => setTimeout(r, 400));
+
+    document.getElementById('progressLabel').textContent = steps[3].label;
+    document.getElementById('progressPct').textContent = '100%';
+    document.getElementById('progressFill').style.width = '100%';
+    document.getElementById('ps4').classList.add('active', 'done');
+    await new Promise(r => setTimeout(r, 300));
+
+    document.getElementById('successOverlay').classList.add('show');
+
+  } catch (e) {
+    document.getElementById('errMsg').textContent = 'Could not connect to server. Make sure the backend is running.';
+    document.getElementById('errBanner').style.display = 'block';
+    btn.disabled = false; btn.textContent = '⬆ Upload Resource';
+    pw.classList.remove('show');
+  }
+}
+
+function logout() {
+  localStorage.removeItem('ev_token');
+  localStorage.removeItem('ev_user');
+  window.location.href = 'login.html';
+}
+
+window.onload = () => {
+  // Redirect to login if not authenticated
+  const token = localStorage.getItem('ev_token');
+  if (!token) { window.location.href = 'login.html'; return; }
+
+  const stored = localStorage.getItem('ev_user');
+  if (stored) {
+    try {
+      const u = JSON.parse(stored);
+      // Backend returns { id, name, email, role } — handle both formats
+      const name = u.name || (u.first_name ? u.first_name + ' ' + u.last_name : u.email.split('@')[0]);
+      document.getElementById('userName').textContent = name;
+      document.getElementById('userAv').textContent = name.charAt(0).toUpperCase();
+      document.getElementById('userRole').textContent = u.role ? (u.role.charAt(0).toUpperCase() + u.role.slice(1)) : 'Student';
+    } catch(e) {
+      window.location.href = 'login.html';
+    }
+  } else {
+    window.location.href = 'login.html';
+  }
+};
+</script>
+</body>
+</html>

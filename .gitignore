@@ -1,0 +1,12 @@
+@"
+node_modules/
+.env
+coverage/
+logs/*.log
+eduvault-backend/node_modules/
+eduvault-backend/.env
+eduvault-backend/coverage/
+eduvault-backend/logs/*.log
+eduvault-backend/uploads/*
+!eduvault-backend/uploads/.gitkeep
+"@ | Out-File -Encoding utf8 .gitignore

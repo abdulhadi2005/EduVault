@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EduVault — Create Account</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #0a0a0f; --paper: #f5f2eb; --gold: #c9a84c; --gold-light: #e8c96b;
+    --rust: #c94c2e; --teal: #1a6b6b; --teal-light: #2a9d8f;
+    --muted: #6b6b7a; --border: rgba(10,10,15,0.12);
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'DM Sans', sans-serif; background: var(--paper); min-height: 100vh; display: flex; }
+
+  /* LEFT */
+  .left-panel {
+    width: 42%; background: var(--ink); position: sticky; top: 0; height: 100vh;
+    display: flex; flex-direction: column; justify-content: space-between;
+    padding: 48px 52px; overflow: hidden;
+  }
+  .left-panel::before {
+    content: ''; position: absolute; inset: 0;
+    background: radial-gradient(circle at 20% 30%, rgba(201,168,76,0.12) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(26,107,107,0.18) 0%, transparent 50%);
+  }
+  .logo-lockup { display: flex; align-items: center; gap: 14px; position: relative; z-index: 1; animation: fadeDown 0.6s ease both; }
+  .logo-icon { width: 44px; height: 44px; background: linear-gradient(135deg, var(--gold), var(--gold-light)); border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 20px; }
+  .logo-text { font-family: 'Syne', sans-serif; font-size: 22px; font-weight: 800; color: #fff; letter-spacing: -0.5px; }
+  .logo-text span { color: var(--gold); }
+
+  .left-body { position: relative; z-index: 1; animation: fadeUp 0.7s 0.2s ease both; }
+  .left-title { font-family: 'Syne', sans-serif; font-size: 26px; font-weight: 800; color: #fff; letter-spacing: -0.5px; margin-bottom: 8px; }
+  .left-sub { font-size: 13px; color: rgba(255,255,255,0.4); margin-bottom: 32px; }
+
+  .role-compare { display: flex; flex-direction: column; gap: 14px; }
+  .rc-card { border-radius: 12px; padding: 18px 20px; border: 1px solid rgba(255,255,255,0.08); transition: all 0.3s; }
+  .rc-card.student-card { background: rgba(201,168,76,0.08); }
+  .rc-card.teacher-card { background: rgba(26,107,107,0.1); }
+  .rc-card.highlight { border-color: rgba(255,255,255,0.25); transform: scale(1.02); }
+  .rc-top { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+  .rc-emoji { font-size: 20px; }
+  .rc-name { font-family: 'Syne', sans-serif; font-size: 14px; font-weight: 800; color: #fff; }
+  .rc-verify { font-size: 12px; color: rgba(255,255,255,0.5); line-height: 1.6; }
+  .rc-verify strong { color: rgba(255,255,255,0.8); }
+
+  .left-footer { font-size: 12px; color: rgba(255,255,255,0.2); position: relative; z-index: 1; animation: fadeUp 0.7s 0.4s ease both; }
+
+  /* RIGHT */
+  .right-panel { flex: 1; display: flex; flex-direction: column; overflow-y: auto; }
+  .right-panel::before { content: ''; position: fixed; top: 0; right: 0; width: 58%; height: 4px; background: linear-gradient(90deg, var(--gold), var(--teal-light)); z-index: 100; }
+  .form-container { flex: 1; display: flex; align-items: flex-start; justify-content: center; padding: 52px 48px; }
+  .form-card { width: 100%; max-width: 460px; animation: fadeUp 0.8s 0.1s ease both; }
+  .form-header { margin-bottom: 28px; }
+  .form-title { font-family: 'Syne', sans-serif; font-size: 28px; font-weight: 800; color: var(--ink); letter-spacing: -0.6px; margin-bottom: 6px; }
+  .form-sub { font-size: 14px; color: var(--muted); }
+  .form-sub a { color: var(--teal); font-weight: 500; text-decoration: none; }
+  .form-sub a:hover { text-decoration: underline; }
+
+  /* Step indicator */
+  .step-indicator { display: flex; align-items: center; margin-bottom: 28px; }
+  .si-step { display: flex; align-items: center; gap: 8px; }
+  .si-dot { width: 28px; height: 28px; border-radius: 50%; border: 2px solid var(--border); display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; color: var(--muted); font-family: 'Syne', sans-serif; transition: all 0.3s; flex-shrink: 0; }
+  .si-dot.active { background: var(--ink); border-color: var(--ink); color: #fff; }
+  .si-dot.done { background: var(--teal); border-color: var(--teal); color: #fff; }
+  .si-label { font-size: 12px; color: var(--muted); font-weight: 500; transition: color 0.3s; }
+  .si-label.active { color: var(--ink); font-weight: 600; }
+  .si-line { flex: 1; height: 2px; background: var(--border); margin: 0 8px; transition: background 0.3s; }
+  .si-line.done { background: var(--teal); }
+
+  .form-step { display: none; }
+  .form-step.active { display: block; animation: fadeUp 0.4s ease both; }
+
+  /* Role picker */
+  .role-picker-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 16px; }
+  .rp-option { display: none; }
+  .rp-label { display: flex; flex-direction: column; align-items: center; padding: 22px 16px; border: 2px solid var(--border); border-radius: 14px; cursor: pointer; transition: all 0.25s; background: #fff; text-align: center; position: relative; }
+  .rp-label:hover { border-color: rgba(10,10,15,0.2); transform: translateY(-2px); box-shadow: 0 8px 24px rgba(10,10,15,0.08); }
+  .rp-option:checked + .rp-label { border-color: var(--teal); background: rgba(26,107,107,0.04); box-shadow: 0 0 0 4px rgba(26,107,107,0.1); }
+  .rp-check { position: absolute; top: 10px; right: 10px; width: 20px; height: 20px; border-radius: 50%; background: var(--teal); color: #fff; display: none; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; }
+  .rp-option:checked + .rp-label .rp-check { display: flex; }
+  .rp-emoji { font-size: 32px; margin-bottom: 10px; }
+  .rp-name { font-family: 'Syne', sans-serif; font-size: 16px; font-weight: 800; color: var(--ink); margin-bottom: 4px; }
+  .rp-tagline { font-size: 12px; color: var(--muted); }
+
+  .role-info-box { padding: 12px 14px; border-radius: 10px; margin-bottom: 18px; font-size: 13px; line-height: 1.6; display: none; border: 1px solid; }
+  .role-info-box.show { display: block; }
+  .role-info-box.student { background: rgba(201,168,76,0.06); border-color: rgba(201,168,76,0.2); color: #7a5c1a; }
+  .role-info-box.teacher { background: rgba(26,107,107,0.06); border-color: rgba(26,107,107,0.15); color: var(--teal); }
+  .role-info-box strong { display: block; margin-bottom: 2px; font-weight: 700; }
+
+  /* Fields */
+  .input-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .field-group { margin-bottom: 16px; }
+  .field-label { display: block; font-size: 11px; font-weight: 600; letter-spacing: 0.8px; text-transform: uppercase; color: var(--ink); margin-bottom: 7px; }
+  .field-label .req { color: var(--rust); margin-left: 2px; }
+  .field-wrap { position: relative; }
+  .field-icon { position: absolute; left: 13px; top: 50%; transform: translateY(-50%); font-size: 15px; pointer-events: none; }
+  input[type="text"], input[type="email"], input[type="password"], select {
+    width: 100%; padding: 12px 12px 12px 40px; border: 1.5px solid var(--border); border-radius: 10px;
+    background: #fff; font-family: 'DM Sans', sans-serif; font-size: 14px; color: var(--ink);
+    transition: all 0.2s; outline: none; appearance: none;
+  }
+  input:focus, select:focus { border-color: var(--teal); box-shadow: 0 0 0 3px rgba(26,107,107,0.1); }
+  input.valid { border-color: var(--teal); }
+  input.invalid { border-color: var(--rust); }
+  input::placeholder { color: #b8b8c4; }
+  select { cursor: pointer; }
+
+  .roll-feedback { display: flex; align-items: center; gap: 6px; margin-top: 6px; font-size: 12px; min-height: 18px; }
+  .rf-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+
+  .password-strength { height: 3px; border-radius: 2px; background: #e0ddd6; margin-top: 8px; overflow: hidden; }
+  .strength-bar { height: 100%; width: 0; border-radius: 2px; transition: width 0.3s, background 0.3s; }
+  .strength-text { font-size: 11px; color: var(--muted); margin-top: 4px; }
+
+  .section-label { font-size: 11px; font-weight: 600; letter-spacing: 1.5px; text-transform: uppercase; color: var(--muted); margin-bottom: 14px; margin-top: 4px; display: flex; align-items: center; gap: 10px; }
+  .section-label::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+  .terms-wrap { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 18px; }
+  .terms-check { width: 16px; height: 16px; flex-shrink: 0; margin-top: 2px; accent-color: var(--teal); cursor: pointer; }
+  .terms-text { font-size: 13px; color: var(--muted); line-height: 1.5; }
+  .terms-text a { color: var(--teal); font-weight: 500; text-decoration: none; }
+
+  .btn-row { display: flex; gap: 12px; }
+  .btn-back { padding: 13px 20px; background: var(--paper); color: var(--ink); border: 1.5px solid var(--border); border-radius: 10px; font-family: 'Syne', sans-serif; font-size: 14px; font-weight: 700; cursor: pointer; transition: all 0.2s; white-space: nowrap; }
+  .btn-back:hover { border-color: rgba(10,10,15,0.25); }
+  .btn-primary { flex: 1; padding: 14px; background: var(--ink); color: #fff; border: none; border-radius: 10px; font-family: 'Syne', sans-serif; font-size: 15px; font-weight: 700; cursor: pointer; transition: all 0.2s; position: relative; overflow: hidden; }
+  .btn-primary::after { content: ''; position: absolute; inset: 0; background: linear-gradient(135deg, rgba(201,168,76,0.3), transparent); opacity: 0; transition: opacity 0.3s; }
+  .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 8px 24px rgba(10,10,15,0.2); }
+  .btn-primary:hover::after { opacity: 1; }
+  .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+
+  .error-banner { display: none; padding: 10px 14px; margin-bottom: 14px; background: rgba(201,76,46,0.07); border: 1px solid rgba(201,76,46,0.18); border-radius: 8px; color: var(--rust); font-size: 13px; align-items: center; gap: 8px; }
+  .error-banner.show { display: flex; }
+
+  /* Success */
+  .success-overlay { display: none; position: fixed; inset: 0; background: rgba(10,10,15,0.75); backdrop-filter: blur(10px); z-index: 200; align-items: center; justify-content: center; }
+  .success-overlay.show { display: flex; }
+  .success-card { background: #fff; border-radius: 20px; padding: 44px; text-align: center; max-width: 360px; width: 90%; animation: scaleIn 0.4s cubic-bezier(0.175,0.885,0.32,1.275) both; }
+  .success-icon { font-size: 60px; margin-bottom: 16px; }
+  .success-title { font-family: 'Syne', sans-serif; font-size: 24px; font-weight: 800; color: var(--ink); margin-bottom: 8px; }
+  .success-msg { font-size: 14px; color: var(--muted); line-height: 1.6; margin-bottom: 24px; }
+  .btn-goto { display: inline-block; padding: 12px 32px; background: var(--teal); color: #fff; border-radius: 8px; font-family: 'Syne', sans-serif; font-size: 14px; font-weight: 700; text-decoration: none; transition: all 0.2s; }
+  .btn-goto:hover { background: var(--teal-light); }
+
+  @keyframes fadeDown { from { opacity:0; transform:translateY(-16px); } to { opacity:1; transform:translateY(0); } }
+  @keyframes fadeUp { from { opacity:0; transform:translateY(20px); } to { opacity:1; transform:translateY(0); } }
+  @keyframes scaleIn { from { opacity:0; transform:scale(0.8); } to { opacity:1; transform:scale(1); } }
+
+  @media (max-width: 768px) {
+    .left-panel { display: none; }
+    .right-panel::before { width: 100%; }
+    .form-container { padding: 36px 24px; }
+    .input-grid-2 { grid-template-columns: 1fr; }
+    .role-picker-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- LEFT -->
+<div class="left-panel">
+  <div class="logo-lockup">
+    <div class="logo-icon">📚</div>
+    <div class="logo-text">Edu<span>Vault</span></div>
+  </div>
+
+  <div class="left-body">
+    <h2 class="left-title">Who can join?</h2>
+    <p class="left-sub">Two roles — one platform</p>
+    <div class="role-compare">
+      <div class="rc-card student-card" id="leftStudent">
+        <div class="rc-top">
+          <span class="rc-emoji">🎓</span>
+          <span class="rc-name">Student</span>
+        </div>
+        <div class="rc-verify">
+          Verified via <strong>roll number</strong>.<br>
+          Formats: <strong>24i-0027</strong> · <strong>22k-1234</strong> · <strong>f22-1234</strong><br>
+          Campus codes: i · k · l · p · f
+        </div>
+      </div>
+      <div class="rc-card teacher-card" id="leftTeacher">
+        <div class="rc-top">
+          <span class="rc-emoji">🏫</span>
+          <span class="rc-name">Teacher / Faculty</span>
+        </div>
+        <div class="rc-verify">
+          Faculty email must <strong>not</strong> start with a roll-number prefix.<br>
+          ✅ <strong>dr.ahmed@nu.edu.pk</strong><br>
+          ❌ i240027@nu.edu.pk (that's a student)
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="left-footer">Restricted to @nu.edu.pk accounts · FAST-NUCES Islamabad</div>
+</div>
+
+<!-- RIGHT -->
+<div class="right-panel">
+  <div class="form-container">
+    <div class="form-card">
+      <div class="form-header">
+        <h2 class="form-title">Create your account</h2>
+        <p class="form-sub">Already registered? <a href="login.html">Sign in</a></p>
+      </div>
+
+      <div class="step-indicator">
+        <div class="si-step"><div class="si-dot active" id="dot1">1</div><span class="si-label active" id="lbl1">Role</span></div>
+        <div class="si-line" id="line1"></div>
+        <div class="si-step"><div class="si-dot" id="dot2">2</div><span class="si-label" id="lbl2">Details</span></div>
+        <div class="si-line" id="line2"></div>
+        <div class="si-step"><div class="si-dot" id="dot3">3</div><span class="si-label" id="lbl3">Security</span></div>
+      </div>
+
+      <div class="error-banner" id="errBanner"><span>⚠</span><span id="errMsg"></span></div>
+
+      <!-- STEP 1: Role -->
+      <div class="form-step active" id="step1">
+        <div class="field-label" style="margin-bottom:14px">I am joining as a <span class="req">*</span></div>
+        <div class="role-picker-grid">
+          <div>
+            <input type="radio" name="role" id="roleStudent" value="student" class="rp-option" onchange="onRoleChange()">
+            <label for="roleStudent" class="rp-label">
+              <div class="rp-check">✓</div>
+              <span class="rp-emoji">🎓</span>
+              <span class="rp-name">Student</span>
+              <span class="rp-tagline">Browse, download & share resources</span>
+            </label>
+          </div>
+          <div>
+            <input type="radio" name="role" id="roleTeacher" value="teacher" class="rp-option" onchange="onRoleChange()">
+            <label for="roleTeacher" class="rp-label">
+              <div class="rp-check">✓</div>
+              <span class="rp-emoji">🏫</span>
+              <span class="rp-name">Teacher</span>
+              <span class="rp-tagline">Manage & curate course materials</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="role-info-box student" id="infoStudent">
+          <strong>🎓 Student Account</strong>
+          Your email must start with your roll number prefix e.g. <strong>i240027@nu.edu.pk</strong>, <strong>f221234@nu.edu.pk</strong>. You'll also enter your roll number in the next step.
+        </div>
+        <div class="role-info-box teacher" id="infoTeacher">
+          <strong>🏫 Teacher Account</strong>
+          Your email must NOT start with a roll number prefix. Use your faculty email e.g. <strong>dr.ahmed@nu.edu.pk</strong> or <strong>sara.khan@nu.edu.pk</strong>.
+        </div>
+
+        <button class="btn-primary" onclick="goToStep(2)">Continue →</button>
+      </div>
+
+      <!-- STEP 2: Details -->
+      <div class="form-step" id="step2">
+        <div class="section-label">Personal Info</div>
+        <div class="input-grid-2">
+          <div class="field-group">
+            <label class="field-label">First Name <span class="req">*</span></label>
+            <div class="field-wrap"><span class="field-icon">👤</span><input type="text" id="firstName" placeholder="Ali"></div>
+          </div>
+          <div class="field-group">
+            <label class="field-label">Last Name <span class="req">*</span></label>
+            <div class="field-wrap"><span class="field-icon">👤</span><input type="text" id="lastName" placeholder="Khan"></div>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label">University Email <span class="req">*</span></label>
+          <div class="field-wrap"><span class="field-icon">✉</span><input type="email" id="email" placeholder="yourname@nu.edu.pk"></div>
+        </div>
+
+        <!-- Student: roll number -->
+        <div id="rollGroup" style="display:none">
+          <div class="field-group">
+            <label class="field-label">Roll Number <span class="req">*</span></label>
+            <div class="field-wrap">
+              <span class="field-icon">🪪</span>
+              <input type="text" id="rollNumber" placeholder="e.g. 24i-0027 or f22-1234" oninput="validateRoll(this.value)" autocomplete="off">
+            </div>
+            <div class="roll-feedback" id="rollFeedback"></div>
+          </div>
+        </div>
+
+        <!-- Teacher: department + phone -->
+        <div id="teacherFields" style="display:none">
+          <div class="field-group">
+            <label class="field-label">Department <span class="req">*</span></label>
+            <div class="field-wrap">
+              <span class="field-icon">🏛</span>
+              <select id="department">
+                <option value="">— Select Department —</option>
+                <option>Artificial Intelligence</option>
+                <option>Computer Science</option>
+                <option>Software Engineering</option>
+                <option>Data Science</option>
+                <option>Electrical Engineering</option>
+                <option>Other</option>
+              </select>
+            </div>
+          </div>
+          <div class="field-group">
+            <label class="field-label">Phone Number <span class="req">*</span></label>
+            <div class="field-wrap">
+              <span class="field-icon">📞</span>
+              <input type="text" id="phone" placeholder="03xx-xxxxxxx" maxlength="12" oninput="validatePhone(this.value)">
+            </div>
+            <div id="phoneFeedback" style="font-size:12px;margin-top:5px;min-height:18px;"></div>
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button class="btn-back" onclick="goToStep(1)">← Back</button>
+          <button class="btn-primary" onclick="goToStep(3)">Continue →</button>
+        </div>
+      </div>
+
+      <!-- STEP 3: Security -->
+      <div class="form-step" id="step3">
+        <div class="section-label">Set Password</div>
+        <div class="field-group">
+          <label class="field-label">Password <span class="req">*</span></label>
+          <div class="field-wrap"><span class="field-icon">🔒</span><input type="password" id="password" placeholder="Minimum 8 characters" oninput="checkStrength(this.value)"></div>
+          <div class="password-strength"><div class="strength-bar" id="strengthBar"></div></div>
+          <div class="strength-text" id="strengthText"></div>
+        </div>
+        <div class="field-group">
+          <label class="field-label">Confirm Password <span class="req">*</span></label>
+          <div class="field-wrap"><span class="field-icon">🔒</span><input type="password" id="confirmPassword" placeholder="Repeat your password"></div>
+        </div>
+        <div class="terms-wrap">
+          <input type="checkbox" id="terms" class="terms-check">
+          <label for="terms" class="terms-text">
+            I agree to the <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a>.
+            I confirm this is my personal FAST-NUCES academic account.
+          </label>
+        </div>
+        <div class="btn-row">
+          <button class="btn-back" onclick="goToStep(2)">← Back</button>
+          <button class="btn-primary" id="submitBtn" onclick="handleSignup()">Create Account →</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- Success overlay — same for both roles -->
+<div class="success-overlay" id="successOverlay">
+  <div class="success-card">
+    <div class="success-icon">🎉</div>
+    <div class="success-title">Account Created!</div>
+    <p class="success-msg" id="successMsg">Welcome to EduVault. Your account is ready — sign in to get started.</p>
+    <a href="login.html" class="btn-goto">Sign In Now</a>
+  </div>
+</div>
+
+<script>
+const API = 'https://eduvault-backend-production-2202.up.railway.app/api';
+let currentStep = 1;
+let rollValid = false;
+
+// Valid NUCES roll formats: 24i-0027 | 22k-1234 | f22-1234 | p23-0088
+const ROLL_REGEX = /^(\d{2}[iklfpKILFP]-\d{4}|[iklfpKILFP]\d{2}-\d{4})$/;
+
+// Student emails start with roll-number prefix: i240027, f221234, p230088 etc.
+// Pattern: starts with [letter][digits] OR [digits][letter]
+const STUDENT_EMAIL_REGEX = /^([iklfp]\d{2,}|(\d{2}[iklfp]))/i;
+
+function isStudentEmail(email) {
+  const prefix = email.split('@')[0];
+  return STUDENT_EMAIL_REGEX.test(prefix);
+}
+
+const PHONE_REGEX = /^03\d{2}-\d{7}$/;
+let phoneValid = false;
+
+function validatePhone(val) {
+  const fb = document.getElementById('phoneFeedback');
+  const inp = document.getElementById('phone');
+  if (!val) { fb.innerHTML = ''; inp.className = ''; phoneValid = false; return; }
+  if (PHONE_REGEX.test(val)) {
+    phoneValid = true; inp.className = 'valid';
+    fb.innerHTML = `<span style="color:var(--teal);font-weight:600">✓ Valid phone number</span>`;
+  } else {
+    phoneValid = false; inp.className = 'invalid';
+    fb.innerHTML = `<span style="color:var(--rust)">Format: 03xx-xxxxxxx e.g. 0312-3456789</span>`;
+  }
+}
+
+function validateRoll(val) {
+  val = val.trim();
+  const fb = document.getElementById('rollFeedback');
+  const inp = document.getElementById('rollNumber');
+  if (!val) { fb.innerHTML = ''; inp.className = ''; rollValid = false; return; }
+  if (ROLL_REGEX.test(val)) {
+    rollValid = true; inp.className = 'valid';
+    fb.innerHTML = `<span class="rf-dot" style="background:#1a6b6b"></span><span style="color:var(--teal);font-weight:600">✓ Valid NUCES roll number</span>`;
+  } else {
+    rollValid = false; inp.className = 'invalid';
+    let hint = 'Valid formats: 24i-0027 · f22-1234 · p23-0088';
+    if (val.length < 5) hint = 'Keep typing — e.g. 24i-0027';
+    fb.innerHTML = `<span class="rf-dot" style="background:var(--rust)"></span><span style="color:var(--rust)">${hint}</span>`;
+  }
+}
+
+function onRoleChange() {
+  const role = document.querySelector('input[name="role"]:checked')?.value;
+  document.getElementById('infoStudent').classList.toggle('show', role === 'student');
+  document.getElementById('infoTeacher').classList.toggle('show', role === 'teacher');
+  document.getElementById('leftStudent').classList.toggle('highlight', role === 'student');
+  document.getElementById('leftTeacher').classList.toggle('highlight', role === 'teacher');
+}
+
+function showRoleFields() {
+  const role = document.querySelector('input[name="role"]:checked')?.value;
+  document.getElementById('rollGroup').style.display = role === 'student' ? 'block' : 'none';
+  document.getElementById('teacherFields').style.display = role === 'teacher' ? 'block' : 'none';
+}
+
+function showErr(msg) {
+  const b = document.getElementById('errBanner');
+  document.getElementById('errMsg').textContent = msg;
+  b.classList.add('show');
+  b.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+function clearErr() { document.getElementById('errBanner').classList.remove('show'); }
+
+function goToStep(n) {
+  clearErr();
+  if (n > currentStep) {
+    if (currentStep === 1) {
+      if (!document.querySelector('input[name="role"]:checked')) { showErr('Please select your role to continue.'); return; }
+    }
+    if (currentStep === 2) {
+      const fn = document.getElementById('firstName').value.trim();
+      const ln = document.getElementById('lastName').value.trim();
+      const email = document.getElementById('email').value.trim();
+      const role = document.querySelector('input[name="role"]:checked').value;
+
+      if (!fn || !ln) { showErr('Please enter your full name.'); return; }
+      if (!email) { showErr('University email is required.'); return; }
+      if (!email.endsWith('@nu.edu.pk')) { showErr('Only @nu.edu.pk university emails are permitted.'); return; }
+
+      // Email must match chosen role
+      if (role === 'student' && !isStudentEmail(email)) {
+        showErr('Student emails must start with your roll number prefix e.g. i240027@nu.edu.pk or f221234@nu.edu.pk'); return;
+      }
+      if (role === 'teacher' && isStudentEmail(email)) {
+        showErr('That looks like a student email. Teacher emails must not start with a roll number prefix e.g. dr.ahmed@nu.edu.pk'); return;
+      }
+
+      if (role === 'student') {
+        if (!document.getElementById('rollNumber').value.trim()) { showErr('Please enter your roll number.'); return; }
+        if (!rollValid) { showErr('Roll number format is invalid. Use formats like 24i-0027 or f22-1234.'); return; }
+      }
+      if (role === 'teacher') {
+        if (!document.getElementById('department').value) { showErr('Please select your department.'); return; }
+        const phone = document.getElementById('phone').value.trim();
+        if (!phone) { showErr('Phone number is required for teachers.'); return; }
+        if (!/^03\d{2}-\d{7}$/.test(phone)) { showErr('Phone number must be in format 03xx-xxxxxxx.'); return; }
+      }
+    }
+  }
+
+  document.getElementById(`step${currentStep}`).classList.remove('active');
+  for (let i = 1; i <= 3; i++) {
+    const dot = document.getElementById(`dot${i}`);
+    const lbl = document.getElementById(`lbl${i}`);
+    if (i < n) { dot.className = 'si-dot done'; dot.textContent = '✓'; lbl.className = 'si-label'; }
+    else if (i === n) { dot.className = 'si-dot active'; dot.textContent = i; lbl.className = 'si-label active'; }
+    else { dot.className = 'si-dot'; dot.textContent = i; lbl.className = 'si-label'; }
+  }
+  document.getElementById('line1').className = n > 1 ? 'si-line done' : 'si-line';
+  document.getElementById('line2').className = n > 2 ? 'si-line done' : 'si-line';
+  currentStep = n;
+  document.getElementById(`step${n}`).classList.add('active');
+  if (n === 2) showRoleFields();
+}
+
+function checkStrength(val) {
+  const bar = document.getElementById('strengthBar');
+  const text = document.getElementById('strengthText');
+  let score = 0;
+  if (val.length >= 8) score++;
+  if (/[A-Z]/.test(val)) score++;
+  if (/[0-9]/.test(val)) score++;
+  if (/[^A-Za-z0-9]/.test(val)) score++;
+  const levels = [
+    { w:'0%', bg:'', t:'' }, { w:'25%', bg:'#c94c2e', t:'Weak' },
+    { w:'50%', bg:'#e8a800', t:'Fair' }, { w:'75%', bg:'#2a9d8f', t:'Good' },
+    { w:'100%', bg:'#1a6b6b', t:'Strong 💪' },
+  ];
+  bar.style.width = levels[score].w;
+  bar.style.background = levels[score].bg;
+  text.textContent = levels[score].t;
+}
+
+async function handleSignup() {
+  clearErr();
+  const pass = document.getElementById('password').value;
+  const conf = document.getElementById('confirmPassword').value;
+  const terms = document.getElementById('terms').checked;
+  const role = document.querySelector('input[name="role"]:checked').value;
+  if (pass.length < 8) { showErr('Password must be at least 8 characters.'); return; }
+  if (pass !== conf) { showErr('Passwords do not match.'); return; }
+  if (!terms) { showErr('You must agree to the Terms of Service to continue.'); return; }
+
+  const btn = document.getElementById('submitBtn');
+  btn.textContent = 'Creating account…'; btn.disabled = true;
+
+  const fn = document.getElementById('firstName').value.trim();
+  const ln = document.getElementById('lastName').value.trim();
+  const email = document.getElementById('email').value.trim();
+  const roll_number = role === 'student' ? document.getElementById('rollNumber').value.trim() : undefined;
+  const department = role === 'teacher' ? document.getElementById('department').value : undefined;
+  const phone = role === 'teacher' ? document.getElementById('phone').value.trim() : undefined;
+
+  try {
+    const res = await fetch(`${API}/auth/register`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ first_name: fn, last_name: ln, email, password: pass, role, roll_number, department, phone })
+    });
+    const data = await res.json();
+
+    if (!res.ok) {
+      btn.textContent = 'Create Account →'; btn.disabled = false;
+      showErr(data.message); return;
+    }
+
+    if (role === 'teacher') {
+      // Teacher accounts are pending — don't save token
+      document.getElementById('successMsg').textContent = `Account submitted, ${fn}! Your account is pending admin approval. You'll be able to log in once approved.`;
+      document.querySelector('.btn-goto').href = 'login.html';
+      document.querySelector('.btn-goto').textContent = 'Back to Login';
+    } else {
+      // Student — active immediately
+      localStorage.setItem('ev_token', data.token);
+      localStorage.setItem('ev_user', JSON.stringify(data.user));
+      document.getElementById('successMsg').textContent = `Welcome, ${fn}! Your student account is ready.`;
+    }
+    document.getElementById('successOverlay').classList.add('show');
+
+  } catch (err) {
+    btn.textContent = 'Create Account →'; btn.disabled = false;
+    showErr('Could not connect to server. Make sure the backend is running.');
+  }
+}
+</script>
+</body>
+</html>

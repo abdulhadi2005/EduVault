@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EduVault — Admin Login</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root { --ink:#0a0a0f; --gold:#c9a84c; --gold-light:#e8c96b; --rust:#c94c2e; --teal:#1a6b6b; --muted:#6b6b7a; }
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:'DM Sans',sans-serif;background:var(--ink);min-height:100vh;display:flex;align-items:center;justify-content:center;padding:40px 20px;}
+  body::before{content:'';position:fixed;inset:0;background:radial-gradient(circle at 20% 30%,rgba(201,168,76,0.08) 0%,transparent 50%),radial-gradient(circle at 80% 80%,rgba(26,107,107,0.12) 0%,transparent 50%);pointer-events:none;}
+  .card{background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:20px;padding:44px;width:100%;max-width:420px;position:relative;z-index:1;animation:fadeUp 0.6s ease both;}
+  .logo-wrap{display:flex;align-items:center;gap:12px;margin-bottom:32px;}
+  .logo-ico{width:40px;height:40px;background:linear-gradient(135deg,var(--gold),var(--gold-light));border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:18px;}
+  .logo-text{font-family:'Syne',sans-serif;font-size:20px;font-weight:800;color:#fff;}
+  .logo-text span{color:var(--gold);}
+  .admin-badge{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;background:rgba(201,168,76,0.15);border:1px solid rgba(201,168,76,0.3);border-radius:20px;font-size:11px;font-weight:700;color:var(--gold);letter-spacing:1px;text-transform:uppercase;margin-bottom:16px;}
+  .title{font-family:'Syne',sans-serif;font-size:26px;font-weight:800;color:#fff;margin-bottom:6px;}
+  .subtitle{font-size:13px;color:rgba(255,255,255,0.4);margin-bottom:28px;}
+  .field-group{margin-bottom:16px;}
+  .field-label{display:block;font-size:11px;font-weight:600;letter-spacing:0.8px;text-transform:uppercase;color:rgba(255,255,255,0.5);margin-bottom:7px;}
+  .field-wrap{position:relative;}
+  .field-ico{position:absolute;left:13px;top:50%;transform:translateY(-50%);font-size:14px;pointer-events:none;}
+  input{width:100%;padding:12px 12px 12px 40px;border:1.5px solid rgba(255,255,255,0.1);border-radius:10px;background:rgba(255,255,255,0.06);font-family:'DM Sans',sans-serif;font-size:14px;color:#fff;outline:none;transition:all 0.2s;}
+  input::placeholder{color:rgba(255,255,255,0.2);}
+  input:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(201,168,76,0.15);}
+  .err-banner{display:none;padding:10px 14px;margin-bottom:14px;background:rgba(201,76,46,0.1);border:1px solid rgba(201,76,46,0.25);border-radius:8px;color:#e07060;font-size:13px;}
+  .err-banner.show{display:block;}
+  .btn{width:100%;padding:14px;background:linear-gradient(135deg,var(--gold),var(--gold-light));color:var(--ink);border:none;border-radius:10px;font-family:'Syne',sans-serif;font-size:15px;font-weight:800;cursor:pointer;transition:all 0.2s;margin-top:8px;}
+  .btn:hover{transform:translateY(-1px);box-shadow:0 8px 24px rgba(201,168,76,0.3);}
+  .btn:disabled{opacity:0.6;cursor:not-allowed;transform:none;}
+  .back-link{text-align:center;margin-top:20px;font-size:13px;color:rgba(255,255,255,0.3);}
+  .back-link a{color:var(--gold);text-decoration:none;font-weight:600;}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(20px);}to{opacity:1;transform:translateY(0);}}
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="logo-wrap">
+    <div class="logo-ico">📚</div>
+    <div class="logo-text">Edu<span>Vault</span></div>
+  </div>
+  <div class="admin-badge">🔐 Admin Portal</div>
+  <div class="title">Coordinator Login</div>
+  <div class="subtitle">Sign in to access the moderation panel</div>
+
+  <div class="err-banner" id="errBanner"></div>
+
+  <div class="field-group">
+    <label class="field-label">Email</label>
+    <div class="field-wrap"><span class="field-ico">✉</span><input type="email" id="email" placeholder="coordinator@nu.edu.pk"></div>
+  </div>
+  <div class="field-group">
+    <label class="field-label">Password</label>
+    <div class="field-wrap"><span class="field-ico">🔒</span><input type="password" id="password" placeholder="Your password"></div>
+  </div>
+
+  <button class="btn" id="submitBtn" onclick="handleLogin()">Sign In to Admin Panel</button>
+  <div class="back-link"><a href="login.html">← Back to Student/Teacher Login</a></div>
+</div>
+
+<script>
+const API = 'https://eduvault-backend-production-2202.up.railway.app/api';
+
+async function handleLogin() {
+  const errBanner = document.getElementById('errBanner');
+  errBanner.classList.remove('show');
+
+  const email = document.getElementById('email').value.trim();
+  const password = document.getElementById('password').value;
+
+  if (!email || !password) {
+    errBanner.textContent = 'Please fill in all fields.';
+    errBanner.classList.add('show'); return;
+  }
+
+  const btn = document.getElementById('submitBtn');
+  btn.textContent = 'Signing in…'; btn.disabled = true;
+
+  try {
+    const res = await fetch(`${API}/admin/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, password })
+    });
+    const data = await res.json();
+
+    if (!res.ok) {
+      errBanner.textContent = data.message;
+      errBanner.classList.add('show');
+      btn.textContent = 'Sign In to Admin Panel'; btn.disabled = false;
+      return;
+    }
+
+    localStorage.setItem('ev_admin_token', data.token);
+    localStorage.setItem('ev_admin', JSON.stringify(data.admin));
+    window.location.href = 'admin-dashboard.html';
+
+  } catch (e) {
+    errBanner.textContent = 'Could not connect to server.';
+    errBanner.classList.add('show');
+    btn.textContent = 'Sign In to Admin Panel'; btn.disabled = false;
+  }
+}
+
+document.addEventListener('keydown', e => { if (e.key === 'Enter') handleLogin(); });
+</script>
+</body>
+</html>

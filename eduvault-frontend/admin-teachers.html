@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EduVault — Pending Teachers</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root{--ink:#0a0a0f;--paper:#f5f2eb;--gold:#c9a84c;--gold-light:#e8c96b;--rust:#c94c2e;--teal:#1a6b6b;--teal-light:#2a9d8f;--muted:#6b6b7a;--border:rgba(10,10,15,0.1);--sidebar-w:260px;}
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+  html,body{height:100%;}
+  body{font-family:'DM Sans',sans-serif;background:var(--paper);display:flex;overflow:hidden;}
+  .sidebar{width:var(--sidebar-w);background:var(--ink);height:100vh;display:flex;flex-direction:column;padding:28px 20px;flex-shrink:0;position:relative;overflow:hidden;}
+  .sidebar::before{content:'';position:absolute;bottom:-80px;left:-80px;width:300px;height:300px;background:radial-gradient(circle,rgba(201,168,76,0.1) 0%,transparent 70%);pointer-events:none;}
+  .logo-wrap{display:flex;align-items:center;gap:12px;margin-bottom:8px;padding:0 8px;}
+  .logo-ico{width:38px;height:38px;background:linear-gradient(135deg,var(--gold),var(--gold-light));border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:18px;}
+  .logo-text{font-family:'Syne',sans-serif;font-size:20px;font-weight:800;color:#fff;}
+  .logo-text span{color:var(--gold);}
+  .admin-pill{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;background:rgba(201,168,76,0.15);border:1px solid rgba(201,168,76,0.25);border-radius:20px;font-size:10px;font-weight:700;color:var(--gold);letter-spacing:1px;text-transform:uppercase;margin:0 8px 24px;}
+  .nav-label{font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:rgba(255,255,255,0.25);padding:0 8px;margin-bottom:8px;margin-top:16px;}
+  .nav-item{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:8px;color:rgba(255,255,255,0.5);font-size:14px;font-weight:500;cursor:pointer;transition:all 0.2s;text-decoration:none;margin-bottom:2px;}
+  .nav-item:hover{background:rgba(255,255,255,0.06);color:rgba(255,255,255,0.85);}
+  .nav-item.active{background:rgba(201,168,76,0.12);color:var(--gold);}
+  .nav-ico{font-size:16px;width:20px;text-align:center;}
+  .sidebar-footer{margin-top:auto;padding-top:16px;border-top:1px solid rgba(255,255,255,0.06);}
+  .user-chip{display:flex;align-items:center;gap:10px;padding:10px 12px;}
+  .user-av{width:32px;height:32px;border-radius:8px;background:var(--gold);display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-size:13px;font-weight:800;color:var(--ink);flex-shrink:0;}
+  .user-info{flex:1;min-width:0;}
+  .user-name{font-size:13px;font-weight:600;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .user-role{font-size:11px;color:rgba(255,255,255,0.35);}
+  .logout-btn{background:none;border:none;color:rgba(255,255,255,0.3);cursor:pointer;font-size:14px;padding:4px;transition:color 0.2s;}
+  .logout-btn:hover{color:var(--rust);}
+
+  .main{flex:1;display:flex;flex-direction:column;overflow:hidden;}
+  .topbar{display:flex;align-items:center;justify-content:space-between;padding:20px 32px;background:var(--paper);border-bottom:1px solid var(--border);flex-shrink:0;}
+  .topbar-title{font-family:'Syne',sans-serif;font-size:20px;font-weight:800;color:var(--ink);}
+  .topbar-sub{font-size:13px;color:var(--muted);margin-top:2px;}
+  .content{flex:1;overflow-y:auto;padding:32px;}
+
+  .info-box{padding:14px 18px;background:rgba(26,107,107,0.06);border:1px solid rgba(26,107,107,0.15);border-radius:10px;font-size:13px;color:var(--teal);line-height:1.6;margin-bottom:24px;}
+  .info-box strong{font-weight:700;}
+
+  .teacher-list{display:flex;flex-direction:column;gap:14px;}
+  .teacher-card{background:#fff;border-radius:14px;border:1.5px solid var(--border);padding:22px 24px;display:flex;align-items:center;gap:16px;transition:all 0.2s;animation:fadeUp 0.4s ease both;}
+  .teacher-card:hover{box-shadow:0 8px 24px rgba(10,10,15,0.07);}
+  .teacher-av{width:48px;height:48px;border-radius:12px;background:linear-gradient(135deg,var(--teal),var(--teal-light));display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-size:20px;font-weight:800;color:#fff;flex-shrink:0;}
+  .teacher-info{flex:1;min-width:0;}
+  .teacher-name{font-family:'Syne',sans-serif;font-size:16px;font-weight:700;color:var(--ink);margin-bottom:4px;}
+  .teacher-meta{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--muted);}
+  .teacher-meta span{display:flex;align-items:center;gap:4px;}
+  .teacher-actions{display:flex;gap:8px;flex-shrink:0;}
+  .btn-approve{padding:9px 20px;background:var(--teal);color:#fff;border:none;border-radius:8px;font-family:'Syne',sans-serif;font-size:13px;font-weight:700;cursor:pointer;transition:all 0.2s;}
+  .btn-approve:hover{background:var(--teal-light);}
+  .btn-reject{padding:9px 20px;background:#fff;color:var(--rust);border:1.5px solid rgba(201,76,46,0.3);border-radius:8px;font-family:'Syne',sans-serif;font-size:13px;font-weight:700;cursor:pointer;transition:all 0.2s;}
+  .btn-reject:hover{background:rgba(201,76,46,0.06);}
+  .reg-date{font-size:11px;color:var(--muted);margin-top:6px;}
+
+  .empty-state{text-align:center;padding:60px 20px;}
+  .empty-ico{font-size:48px;margin-bottom:16px;}
+  .empty-title{font-family:'Syne',sans-serif;font-size:20px;font-weight:700;color:var(--ink);margin-bottom:8px;}
+  .empty-sub{font-size:14px;color:var(--muted);}
+
+  .toast{position:fixed;bottom:28px;right:28px;background:var(--ink);color:#fff;padding:12px 20px;border-radius:10px;font-size:13px;font-weight:500;transform:translateY(80px);opacity:0;transition:all 0.3s;z-index:100;}
+  .toast.show{transform:translateY(0);opacity:1;}
+
+  @keyframes fadeUp{from{opacity:0;transform:translateY(16px);}to{opacity:1;transform:translateY(0);}}
+</style>
+</head>
+<body>
+
+<div class="sidebar">
+  <div class="logo-wrap">
+    <div class="logo-ico">📚</div>
+    <div class="logo-text">Edu<span>Vault</span></div>
+  </div>
+  <div class="admin-pill">🔐 Admin Panel</div>
+  <div class="nav-label">Moderation</div>
+  <a href="admin-dashboard.html" class="nav-item"><span class="nav-ico">🏠</span> Dashboard</a>
+  <a href="admin-pending-resources.html" class="nav-item"><span class="nav-ico">📋</span> Pending Resources</a>
+  <a href="admin-teachers.html" class="nav-item active"><span class="nav-ico">🏫</span> Pending Teachers</a>
+  <div class="sidebar-footer">
+    <div class="user-chip">
+      <div class="user-av" id="userAv">A</div>
+      <div class="user-info">
+        <div class="user-name" id="userName">Admin</div>
+        <div class="user-role" id="userSubject">Coordinator</div>
+      </div>
+      <button class="logout-btn" onclick="logout()" title="Logout">⏻</button>
+    </div>
+  </div>
+</div>
+
+<div class="main">
+  <div class="topbar">
+    <div>
+      <div class="topbar-title">Pending Teacher Accounts</div>
+      <div class="topbar-sub">Verify teacher credentials against university staff records</div>
+    </div>
+  </div>
+  <div class="content">
+    <div class="info-box">
+      🔍 <strong>Verification Guide:</strong> Cross-reference the teacher's name, email, phone number, and department with the official FAST-NUCES staff directory before approving. If credentials do not match, reject the account.
+    </div>
+    <div class="teacher-list" id="teacherList">
+      <div class="empty-state"><div class="empty-ico">⏳</div><div class="empty-title">Loading…</div></div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"><span id="toastMsg"></span></div>
+
+<script>
+const API = 'https://eduvault-backend-production-2202.up.railway.app/api';
+function getToken() { return localStorage.getItem('ev_admin_token'); }
+if (!getToken()) window.location.href = 'admin-login.html';
+
+async function loadTeachers() {
+  try {
+    const res = await fetch(`${API}/admin/pending-teachers`, {
+      headers: { 'Authorization': `Bearer ${getToken()}` }
+    });
+    if (res.status === 401 || res.status === 403) { logout(); return; }
+    const data = await res.json();
+    renderTeachers(data.teachers || []);
+  } catch (e) { console.error('Load teachers error:', e); }
+}
+
+function renderTeachers(teachers) {
+  const list = document.getElementById('teacherList');
+  if (teachers.length === 0) {
+    list.innerHTML = `<div class="empty-state"><div class="empty-ico">🎉</div><div class="empty-title">All clear!</div><div class="empty-sub">No pending teacher registrations.</div></div>`;
+    return;
+  }
+  list.innerHTML = teachers.map((t, i) => {
+    const date = new Date(t.created_at).toLocaleDateString('en-US', { month:'short', day:'numeric', year:'numeric' });
+    const initials = (t.first_name.charAt(0) + t.last_name.charAt(0)).toUpperCase();
+    return `
+    <div class="teacher-card" id="card-${t.id}" style="animation-delay:${i*0.05}s">
+      <div class="teacher-av">${initials}</div>
+      <div class="teacher-info">
+        <div class="teacher-name">${t.first_name} ${t.last_name}</div>
+        <div class="teacher-meta">
+          <span>✉ ${t.email}</span>
+          <span>📞 ${t.phone || 'Not provided'}</span>
+          <span>🏛 ${t.department || 'Not specified'}</span>
+        </div>
+        <div class="reg-date">Registered on ${date}</div>
+      </div>
+      <div class="teacher-actions">
+        <button class="btn-approve" onclick="approveTeacher(${t.id})">✓ Approve</button>
+        <button class="btn-reject" onclick="rejectTeacher(${t.id})">✕ Reject</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+async function approveTeacher(id) {
+  try {
+    const res = await fetch(`${API}/admin/teachers/${id}/approve`, {
+      method: 'POST',
+      headers: { 'Authorization': `Bearer ${getToken()}` }
+    });
+    if (res.ok) { removeCard(id); showToast('✅ Teacher account approved!'); }
+  } catch (e) { showToast('❌ Could not approve teacher.'); }
+}
+
+async function rejectTeacher(id) {
+  if (!confirm('Are you sure you want to reject this teacher account? This action cannot be undone.')) return;
+  try {
+    const res = await fetch(`${API}/admin/teachers/${id}/reject`, {
+      method: 'POST',
+      headers: { 'Authorization': `Bearer ${getToken()}` }
+    });
+    if (res.ok) { removeCard(id); showToast('Teacher account rejected.'); }
+  } catch (e) { showToast('❌ Could not reject teacher.'); }
+}
+
+function removeCard(id) {
+  const card = document.getElementById(`card-${id}`);
+  card.style.opacity = '0'; card.style.transform = 'scale(0.95)'; card.style.transition = 'all 0.3s';
+  setTimeout(() => { card.remove(); if (!document.querySelector('.teacher-card')) loadTeachers(); }, 300);
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  document.getElementById('toastMsg').textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+function logout() {
+  localStorage.removeItem('ev_admin_token');
+  localStorage.removeItem('ev_admin');
+  window.location.href = 'admin-login.html';
+}
+
+window.onload = () => {
+  const stored = localStorage.getItem('ev_admin');
+  if (stored) {
+    try {
+      const a = JSON.parse(stored);
+      document.getElementById('userName').textContent = a.name || 'Admin';
+      document.getElementById('userAv').textContent = (a.name || 'A').charAt(0).toUpperCase();
+      document.getElementById('userSubject').textContent = (a.assigned_subject || '') + ' Coordinator';
+    } catch(e) { logout(); }
+  }
+  loadTeachers();
+};
+</script>
+</body>
+</html>

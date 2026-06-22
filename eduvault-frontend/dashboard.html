@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EduVault — Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #0a0a0f;
+    --paper: #f5f2eb;
+    --gold: #c9a84c;
+    --gold-light: #e8c96b;
+    --teal: #1a6b6b;
+    --teal-light: #2a9d8f;
+    --rust: #c94c2e;
+    --muted: #6b6b7a;
+    --border: rgba(10,10,15,0.1);
+    --card: #ffffff;
+    --sidebar-w: 260px;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--paper);
+    display: flex;
+    overflow: hidden;
+  }
+
+  /* SIDEBAR */
+  .sidebar {
+    width: var(--sidebar-w);
+    background: var(--ink);
+    height: 100vh;
+    display: flex; flex-direction: column;
+    padding: 28px 20px;
+    flex-shrink: 0;
+    position: relative; overflow: hidden;
+    animation: slideIn 0.5s ease both;
+  }
+  .sidebar::before {
+    content: '';
+    position: absolute; bottom: -80px; left: -80px;
+    width: 300px; height: 300px;
+    background: radial-gradient(circle, rgba(26,107,107,0.15) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .logo-wrap {
+    display: flex; align-items: center; gap: 12px;
+    margin-bottom: 36px; padding: 0 8px;
+  }
+  .logo-ico {
+    width: 38px; height: 38px;
+    background: linear-gradient(135deg, var(--gold), var(--gold-light));
+    border-radius: 9px; display: flex; align-items: center; justify-content: center;
+    font-size: 18px; flex-shrink: 0;
+  }
+  .logo-name {
+    font-family: 'Syne', sans-serif; font-size: 20px; font-weight: 800; color: #fff;
+  }
+  .logo-name span { color: var(--gold); }
+
+  .nav-section { margin-bottom: 24px; }
+  .nav-label {
+    font-size: 10px; font-weight: 600; letter-spacing: 1.5px;
+    text-transform: uppercase; color: rgba(255,255,255,0.25);
+    padding: 0 8px; margin-bottom: 8px;
+  }
+  .nav-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 12px; border-radius: 9px;
+    cursor: pointer; transition: all 0.18s;
+    color: rgba(255,255,255,0.5); font-size: 14px;
+    margin-bottom: 2px; text-decoration: none;
+  }
+  .nav-item:hover { background: rgba(255,255,255,0.07); color: #fff; }
+  .nav-item.active {
+    background: rgba(201,168,76,0.12); color: var(--gold);
+    font-weight: 500;
+  }
+  .nav-item .nav-ico { font-size: 16px; width: 20px; text-align: center; }
+  .nav-badge {
+    margin-left: auto; background: var(--gold);
+    color: var(--ink); font-size: 10px; font-weight: 700;
+    padding: 2px 7px; border-radius: 20px;
+  }
+
+  .sidebar-bottom {
+    margin-top: auto;
+    border-top: 1px solid rgba(255,255,255,0.08);
+    padding-top: 16px;
+  }
+  .user-chip {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 12px; border-radius: 10px;
+    background: rgba(255,255,255,0.05);
+  }
+  .user-avatar {
+    width: 34px; height: 34px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--teal), var(--teal-light));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px; font-weight: 700; color: #fff;
+    font-family: 'Syne', sans-serif; flex-shrink: 0;
+  }
+  .user-info { flex: 1; min-width: 0; }
+  .user-name { font-size: 13px; font-weight: 600; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .user-role { font-size: 11px; color: rgba(255,255,255,0.35); }
+  .logout-btn {
+    background: none; border: none; color: rgba(255,255,255,0.3);
+    cursor: pointer; font-size: 16px; transition: color 0.2s;
+    padding: 4px;
+  }
+  .logout-btn:hover { color: var(--rust); }
+
+  /* MAIN */
+  .main {
+    flex: 1; height: 100vh; overflow-y: auto;
+    display: flex; flex-direction: column;
+  }
+
+  /* TOPBAR */
+  .topbar {
+    background: var(--paper); border-bottom: 1px solid var(--border);
+    padding: 18px 32px; display: flex; align-items: center;
+    gap: 20px; position: sticky; top: 0; z-index: 10;
+    animation: fadeDown 0.5s ease both;
+  }
+  .topbar-title {
+    font-family: 'Syne', sans-serif; font-size: 20px; font-weight: 800;
+    color: var(--ink); letter-spacing: -0.4px;
+  }
+  .search-wrap {
+    flex: 1; position: relative; max-width: 400px;
+  }
+  .search-ico { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); font-size: 15px; }
+  .search-input {
+    width: 100%; padding: 10px 14px 10px 40px;
+    border: 1.5px solid var(--border); border-radius: 10px;
+    background: #fff; font-family: 'DM Sans', sans-serif;
+    font-size: 14px; color: var(--ink); outline: none; transition: all 0.2s;
+  }
+  .search-input:focus { border-color: var(--teal); box-shadow: 0 0 0 3px rgba(26,107,107,0.08); }
+  .search-input::placeholder { color: #c0bdb6; }
+
+  .btn-upload {
+    display: flex; align-items: center; gap: 7px;
+    padding: 10px 20px; background: var(--teal); color: #fff;
+    border: none; border-radius: 10px;
+    font-family: 'Syne', sans-serif; font-size: 14px; font-weight: 700;
+    cursor: pointer; transition: all 0.2s; text-decoration: none; white-space: nowrap;
+  }
+  .btn-upload:hover { background: var(--teal-light); transform: translateY(-1px); }
+
+  /* CONTENT */
+  .content { padding: 28px 32px; flex: 1; }
+
+  /* STATS */
+  .stats-strip {
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    gap: 16px; margin-bottom: 28px;
+  }
+  .stat-card {
+    background: var(--card); border-radius: 14px; padding: 20px;
+    border: 1px solid var(--border); transition: transform 0.2s;
+    animation: fadeUp 0.5s ease both;
+  }
+  .stat-card:hover { transform: translateY(-2px); }
+  .stat-card:nth-child(1) { animation-delay: 0.05s; }
+  .stat-card:nth-child(2) { animation-delay: 0.1s; }
+  .stat-card:nth-child(3) { animation-delay: 0.15s; }
+  .stat-card:nth-child(4) { animation-delay: 0.2s; }
+  .stat-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px; }
+  .stat-ico {
+    width: 40px; height: 40px; border-radius: 10px;
+    display: flex; align-items: center; justify-content: center; font-size: 18px;
+  }
+  .ico-gold { background: rgba(201,168,76,0.12); }
+  .ico-teal { background: rgba(26,107,107,0.1); }
+  .ico-rust { background: rgba(201,76,46,0.1); }
+  .ico-blue { background: rgba(59,130,246,0.1); }
+  .stat-trend { font-size: 11px; color: var(--teal); font-weight: 600; }
+  .stat-val {
+    font-family: 'Syne', sans-serif; font-size: 28px; font-weight: 800;
+    color: var(--ink); letter-spacing: -1px; margin-bottom: 2px;
+  }
+  .stat-lbl { font-size: 12px; color: var(--muted); }
+
+  /* FILTERS */
+  .section-header {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 16px;
+  }
+  .section-title {
+    font-family: 'Syne', sans-serif; font-size: 17px; font-weight: 800;
+    color: var(--ink); letter-spacing: -0.3px;
+  }
+  .filter-chips { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px; }
+  .chip {
+    padding: 6px 14px; border-radius: 20px; border: 1.5px solid var(--border);
+    background: #fff; font-size: 13px; color: var(--muted);
+    cursor: pointer; transition: all 0.18s; font-family: 'DM Sans', sans-serif;
+  }
+  .chip:hover, .chip.active {
+    background: var(--ink); border-color: var(--ink); color: #fff;
+  }
+  .chip.active { font-weight: 500; }
+
+  /* RESOURCE GRID */
+  .resource-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 16px;
+  }
+
+  .resource-card {
+    background: var(--card); border-radius: 14px;
+    border: 1px solid var(--border); overflow: hidden;
+    cursor: pointer; transition: all 0.22s;
+    animation: fadeUp 0.5s ease both;
+    display: flex; flex-direction: column;
+  }
+  .resource-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 16px 40px rgba(10,10,15,0.1);
+    border-color: rgba(10,10,15,0.2);
+  }
+  .card-stripe { height: 4px; }
+  .card-body { padding: 18px; flex: 1; }
+  .card-meta {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 12px;
+  }
+  .card-subject {
+    font-size: 11px; font-weight: 600; letter-spacing: 0.5px;
+    text-transform: uppercase; padding: 3px 9px; border-radius: 5px;
+  }
+  .card-type {
+    display: flex; align-items: center; gap: 5px;
+    font-size: 12px; color: var(--muted);
+  }
+  .card-title {
+    font-family: 'Syne', sans-serif; font-size: 15px; font-weight: 700;
+    color: var(--ink); line-height: 1.35; margin-bottom: 8px;
+    letter-spacing: -0.2px;
+  }
+  .card-desc { font-size: 12px; color: var(--muted); line-height: 1.5; margin-bottom: 14px; }
+  .card-footer {
+    padding: 12px 18px;
+    border-top: 1px solid var(--border);
+    display: flex; justify-content: space-between; align-items: center;
+    background: rgba(245,242,235,0.5);
+  }
+  .card-uploader { display: flex; align-items: center; gap: 8px; }
+  .uploader-av {
+    width: 24px; height: 24px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 10px; font-weight: 700; color: #fff;
+    font-family: 'Syne', sans-serif;
+  }
+  .uploader-name { font-size: 12px; color: var(--muted); }
+  .card-stats { display: flex; gap: 12px; }
+  .card-stat { font-size: 11px; color: var(--muted); display: flex; align-items: center; gap: 3px; }
+
+  .download-btn {
+    display: flex; align-items: center; gap: 6px;
+    padding: 8px 16px; background: var(--ink); color: #fff;
+    border: none; border-radius: 8px;
+    font-family: 'Syne', sans-serif; font-size: 12px; font-weight: 700;
+    cursor: pointer; transition: all 0.2s;
+  }
+  .download-btn:hover { background: var(--teal); }
+
+  /* EMPTY STATE */
+  .empty-state {
+    display: none; text-align: center; padding: 60px 20px;
+  }
+  .empty-state.show { display: block; }
+  .empty-ico { font-size: 56px; margin-bottom: 16px; }
+  .empty-title { font-family: 'Syne', sans-serif; font-size: 20px; font-weight: 800; color: var(--ink); margin-bottom: 8px; }
+  .empty-msg { font-size: 14px; color: var(--muted); }
+
+  /* DOWNLOAD TOAST */
+  .toast {
+    position: fixed; bottom: 32px; right: 32px;
+    background: var(--ink); color: #fff; padding: 14px 22px;
+    border-radius: 12px; font-size: 14px; font-weight: 500;
+    display: flex; align-items: center; gap: 10px;
+    transform: translateY(80px); opacity: 0;
+    transition: all 0.35s cubic-bezier(0.175,0.885,0.32,1.275);
+    z-index: 200;
+  }
+  .toast.show { transform: translateY(0); opacity: 1; }
+  .toast-bar {
+    height: 3px; background: var(--gold); border-radius: 2px;
+    position: absolute; bottom: 0; left: 0; width: 0;
+    transition: width 2s linear;
+  }
+  .toast.show .toast-bar { width: 100%; }
+
+  @keyframes slideIn { from { transform: translateX(-20px); opacity:0; } to { transform:translateX(0); opacity:1; } }
+  @keyframes fadeDown { from { opacity:0; transform:translateY(-12px); } to { opacity:1; transform:translateY(0); } }
+  @keyframes fadeUp { from { opacity:0; transform:translateY(16px); } to { opacity:1; transform:translateY(0); } }
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<nav class="sidebar">
+  <div class="logo-wrap">
+    <div class="logo-ico">📚</div>
+    <div class="logo-name">Edu<span>Vault</span></div>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-label">Main</div>
+    <a href="dashboard.html" class="nav-item active">
+      <span class="nav-ico">🏠</span> Dashboard
+      <span class="nav-badge" id="totalBadge">0</span>
+    </a>
+    <a href="categories.html" class="nav-item">
+      <span class="nav-ico">📂</span> Browse Categories
+    </a>
+    <a href="upload.html" class="nav-item">
+      <span class="nav-ico">⬆</span> Upload Resource
+    </a>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-label">My Library</div>
+    <a href="bookmarks.html" class="nav-item">
+      <span class="nav-ico">🔖</span> My Bookmarks
+    </a>
+  </div>
+
+  <div class="sidebar-bottom">
+    <div class="user-chip">
+      <div class="user-avatar" id="userAv">U</div>
+      <div class="user-info">
+        <div class="user-name" id="userName">Loading…</div>
+        <div class="user-role" id="userRole">Student</div>
+      </div>
+      <button class="logout-btn" onclick="logout()" title="Logout">⏻</button>
+    </div>
+  </div>
+</nav>
+
+<!-- MAIN -->
+<div class="main">
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <div class="topbar-title">Browse Resources</div>
+    <div class="search-wrap">
+      <span class="search-ico">🔍</span>
+      <input type="text" class="search-input" placeholder="Search resources, subjects, topics…" id="searchInput" oninput="filterResources()">
+    </div>
+    <a href="upload.html" class="btn-upload">
+      <span>⬆</span> Upload
+    </a>
+  </div>
+
+  <!-- CONTENT -->
+  <div class="content">
+    <!-- STATS -->
+    <div class="stats-strip">
+      <div class="stat-card">
+        <div class="stat-top">
+          <div class="stat-ico ico-gold">📚</div>
+          <span class="stat-trend">↑ 3 new</span>
+        </div>
+        <div class="stat-val" id="statTotal">12</div>
+        <div class="stat-lbl">Total Resources</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-top">
+          <div class="stat-ico ico-teal">📥</div>
+          <span class="stat-trend">↑ 8 this week</span>
+        </div>
+        <div class="stat-val">47</div>
+        <div class="stat-lbl">Downloads</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-top">
+          <div class="stat-ico ico-rust">🏷</div>
+          <span class="stat-trend">6 active</span>
+        </div>
+        <div class="stat-val">6</div>
+        <div class="stat-lbl">Subjects</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-top">
+          <div class="stat-ico ico-blue">👥</div>
+          <span class="stat-trend">↑ 12 new</span>
+        </div>
+        <div class="stat-val">84</div>
+        <div class="stat-lbl">Contributors</div>
+      </div>
+    </div>
+
+    <!-- FILTER BAR -->
+    <div class="section-header">
+      <div class="section-title">All Resources</div>
+    </div>
+
+    <div class="filter-chips">
+      <div class="chip active" onclick="setFilter('All', this)">All</div>
+      <div class="chip" onclick="setFilter('AI', this)">Artificial Intelligence</div>
+      <div class="chip" onclick="setFilter('DS', this)">Data Structures</div>
+      <div class="chip" onclick="setFilter('SE', this)">Software Engineering</div>
+      <div class="chip" onclick="setFilter('DB', this)">Databases</div>
+      <div class="chip" onclick="setFilter('OS', this)">Operating Systems</div>
+      <div class="chip" onclick="setFilter('CN', this)">Computer Networks</div>
+    </div>
+
+    <!-- GRID -->
+    <div class="resource-grid" id="resourceGrid"></div>
+    <div class="empty-state" id="emptyState">
+      <div class="empty-ico">🔍</div>
+      <div class="empty-title">No resources found</div>
+      <p class="empty-msg">Try adjusting your search or filter criteria.</p>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast">
+  <span>✅</span> <span id="toastMsg">Download started!</span>
+  <div class="toast-bar"></div>
+</div>
+
+<script>
+const API = 'https://eduvault-backend-production-2202.up.railway.app/api';
+
+function getToken() { return localStorage.getItem('ev_token'); }
+
+// Redirect to login if not authenticated
+if (!getToken()) window.location.href = 'login.html';
+
+const subjectColors = {
+  AI: { bg:'rgba(201,168,76,0.1)', color:'#9a7a1a' },
+  DS: { bg:'rgba(42,157,143,0.1)', color:'#1a6b6b' },
+  SE: { bg:'rgba(201,76,46,0.1)', color:'#a33a1e' },
+  DB: { bg:'rgba(59,130,246,0.1)', color:'#1d4ed8' },
+  OS: { bg:'rgba(124,58,237,0.1)', color:'#5b21b6' },
+  CN: { bg:'rgba(5,150,105,0.1)', color:'#065f46' },
+  ML: { bg:'rgba(201,168,76,0.1)', color:'#9a7a1a' },
+  Other: { bg:'rgba(107,107,122,0.1)', color:'#4a4a5a' },
+};
+const typeIcon = { PDF:'📄', PPT:'📊', DOC:'📝', DOCX:'📝', PPTX:'📊' };
+const subjectColors2 = { AI:'#c9a84c', DS:'#2a9d8f', SE:'#c94c2e', DB:'#3b82f6', OS:'#7c3aed', CN:'#059669', ML:'#c9a84c', Other:'#6b6b7a' };
+
+let allResources = [];
+let activeFilter = 'All';
+let searchQuery = '';
+
+async function loadResources() {
+  try {
+    const res = await fetch(`${API}/resources`, {
+      headers: { 'Authorization': `Bearer ${getToken()}` }
+    });
+    if (res.status === 401 || res.status === 403) { logout(); return; }
+    const data = await res.json();
+    allResources = data.resources || [];
+    document.getElementById('statTotal').textContent = allResources.length;
+    document.getElementById('totalBadge').textContent = allResources.length;
+    renderCards();
+  } catch (e) {
+    console.error('Failed to load resources:', e);
+    document.getElementById('resourceGrid').innerHTML = `<div style="color:var(--rust);padding:20px">Could not connect to server. Make sure the backend is running.</div>`;
+  }
+}
+
+function renderCards() {
+  const grid = document.getElementById('resourceGrid');
+  const empty = document.getElementById('emptyState');
+  const filtered = allResources.filter(r => {
+    const matchFilter = activeFilter === 'All' || r.subject === activeFilter;
+    const matchSearch = !searchQuery ||
+      r.title.toLowerCase().includes(searchQuery) ||
+      r.description.toLowerCase().includes(searchQuery) ||
+      (r.topic || '').toLowerCase().includes(searchQuery);
+    return matchFilter && matchSearch;
+  });
+
+  if (!filtered.length) { grid.innerHTML = ''; empty.classList.add('show'); return; }
+  empty.classList.remove('show');
+
+  const sc = subjectColors;
+  grid.innerHTML = filtered.map((r, i) => {
+    const color = subjectColors2[r.subject] || '#6b6b7a';
+    const sc2 = sc[r.subject] || sc['Other'];
+    const date = new Date(r.created_at).toLocaleDateString('en-US', { month:'short', day:'numeric', year:'numeric' });
+
+    // Show rejected resources only to their uploader (stored in ev_user)
+    if (r.status === 'rejected') {
+      return `
+      <div class="resource-card" style="animation-delay:${i*0.04}s;opacity:0.7;border:1.5px solid rgba(201,76,46,0.3)">
+        <div class="card-stripe" style="background:var(--rust)"></div>
+        <div class="card-body">
+          <div class="card-meta">
+            <span class="card-subject" style="background:rgba(201,76,46,0.1);color:var(--rust)">${r.subject}</span>
+            <span class="card-type" style="color:var(--rust)">❌ Rejected</span>
+          </div>
+          <div class="card-title">${r.title}</div>
+          <div style="font-size:12px;color:var(--rust);margin-top:6px;padding:8px 10px;background:rgba(201,76,46,0.06);border-radius:6px;line-height:1.5">
+            <strong>Rejection reason:</strong> ${r.rejection_reason || 'No reason provided'}
+          </div>
+        </div>
+        <div class="card-footer">
+          <div class="card-uploader">
+            <div class="uploader-av" style="background:var(--rust)">${r.uploader_name ? r.uploader_name.charAt(0) : 'U'}</div>
+            <div>
+              <div class="uploader-name">${r.uploader_name || 'Unknown'}</div>
+              <div class="card-stat">${date}</div>
+            </div>
+          </div>
+        </div>
+      </div>`;
+    }
+
+    if (r.status === 'pending') {
+      return `
+      <div class="resource-card" style="animation-delay:${i*0.04}s;opacity:0.75;border:1.5px solid rgba(201,168,76,0.3)">
+        <div class="card-stripe" style="background:var(--gold)"></div>
+        <div class="card-body">
+          <div class="card-meta">
+            <span class="card-subject" style="background:rgba(201,168,76,0.1);color:var(--gold)">${r.subject}</span>
+            <span class="card-type" style="color:var(--gold)">⏳ Pending Review</span>
+          </div>
+          <div class="card-title">${r.title}</div>
+          <div class="card-desc">${r.description}</div>
+        </div>
+        <div class="card-footer">
+          <div class="card-uploader">
+            <div class="uploader-av" style="background:var(--gold);color:var(--ink)">${r.uploader_name ? r.uploader_name.charAt(0) : 'U'}</div>
+            <div>
+              <div class="uploader-name">${r.uploader_name || 'Unknown'}</div>
+              <div class="card-stat">${date}</div>
+            </div>
+          </div>
+          <div class="card-stat" style="color:var(--gold);font-size:11px">Awaiting admin approval</div>
+        </div>
+      </div>`;
+    }
+
+    return `
+    <div class="resource-card" style="animation-delay:${i*0.04}s" onclick="viewResource(${r.id})">
+      <div class="card-stripe" style="background:${color}"></div>
+      <div class="card-body">
+        <div class="card-meta">
+          <span class="card-subject" style="background:${sc2.bg};color:${sc2.color}">${r.subject}</span>
+          <span class="card-type">${typeIcon[r.file_type] || '📄'} ${r.file_type}</span>
+        </div>
+        <div class="card-title">${r.title}</div>
+        <div class="card-desc">${r.description}</div>
+      </div>
+      <div class="card-footer">
+        <div class="card-uploader">
+          <div class="uploader-av" style="background:${color}">${r.uploader_name ? r.uploader_name.charAt(0) : 'U'}</div>
+          <div>
+            <div class="uploader-name">${r.uploader_name || 'Unknown'}</div>
+            <div class="card-stat">${date}</div>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px">
+          <div class="card-stat">📥 ${r.download_count || 0}</div>
+          <button class="download-btn" onclick="event.stopPropagation();downloadResource(${r.id},'${r.title.replace(/'/g,"\\'")}')">⬇ Get</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+  document.getElementById('statTotal').textContent = filtered.length;
+}
+
+function setFilter(f, el) {
+  activeFilter = f;
+  document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  renderCards();
+}
+
+function filterResources() {
+  searchQuery = document.getElementById('searchInput').value.toLowerCase();
+  renderCards();
+}
+
+async function downloadResource(id, title) {
+  try {
+    const res = await fetch(`${API}/resources/${id}/download`, {
+      headers: { 'Authorization': `Bearer ${getToken()}` }
+    });
+    if (!res.ok) { showToast('❌ Download failed.'); return; }
+    const blob = await res.blob();
+    const url = window.URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = title;
+    document.body.appendChild(a); a.click();
+    document.body.removeChild(a);
+    window.URL.revokeObjectURL(url);
+    showToast(`Downloading "${title}"`);
+    loadResources(); // refresh count
+  } catch (e) {
+    showToast('❌ Could not connect to server.');
+  }
+}
+
+function viewResource(id) { window.location.href = `resource.html?id=${id}`; }
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  document.getElementById('toastMsg').textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+function logout() {
+  localStorage.removeItem('ev_token');
+  localStorage.removeItem('ev_user');
+  window.location.href = 'login.html';
+}
+
+window.onload = () => {
+  const stored = localStorage.getItem('ev_user');
+  if (stored) {
+    try {
+      const u = JSON.parse(stored);
+      const name = u.name || (u.first_name ? u.first_name + ' ' + u.last_name : u.email.split('@')[0]);
+      document.getElementById('userName').textContent = name;
+      document.getElementById('userAv').textContent = name.charAt(0).toUpperCase();
+      document.getElementById('userRole').textContent = u.role ? (u.role.charAt(0).toUpperCase() + u.role.slice(1)) : 'Student';
+    } catch(e) { logout(); }
+  }
+  loadResources();
+};
+</script>
+</body>
+</html>

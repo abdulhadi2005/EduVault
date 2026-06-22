@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EduVault — My Bookmarks</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #0a0a0f; --paper: #f5f2eb; --gold: #c9a84c; --gold-light: #e8c96b;
+    --rust: #c94c2e; --teal: #1a6b6b; --teal-light: #2a9d8f;
+    --muted: #6b6b7a; --border: rgba(10,10,15,0.1); --sidebar-w: 260px;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body { font-family: 'DM Sans', sans-serif; background: var(--paper); display: flex; overflow: hidden; }
+
+  .sidebar { width: var(--sidebar-w); background: var(--ink); height: 100vh; display: flex; flex-direction: column; padding: 28px 20px; flex-shrink: 0; position: relative; overflow: hidden; }
+  .sidebar::before { content: ''; position: absolute; bottom: -80px; left: -80px; width: 300px; height: 300px; background: radial-gradient(circle, rgba(26,107,107,0.15) 0%, transparent 70%); pointer-events: none; }
+  .logo-wrap { display: flex; align-items: center; gap: 12px; margin-bottom: 36px; padding: 0 8px; }
+  .logo-ico { width: 38px; height: 38px; background: linear-gradient(135deg, var(--gold), var(--gold-light)); border-radius: 9px; display: flex; align-items: center; justify-content: center; font-size: 18px; }
+  .logo-text { font-family: 'Syne', sans-serif; font-size: 20px; font-weight: 800; color: #fff; letter-spacing: -0.5px; }
+  .logo-text span { color: var(--gold); }
+  .nav-section { font-size: 10px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: rgba(255,255,255,0.25); padding: 0 8px; margin-bottom: 8px; margin-top: 8px; }
+  .nav-item { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 8px; color: rgba(255,255,255,0.5); font-size: 14px; font-weight: 500; cursor: pointer; transition: all 0.2s; text-decoration: none; margin-bottom: 2px; }
+  .nav-item:hover { background: rgba(255,255,255,0.06); color: rgba(255,255,255,0.85); }
+  .nav-item.active { background: rgba(201,168,76,0.12); color: var(--gold); }
+  .nav-item .nav-ico { font-size: 16px; width: 20px; text-align: center; }
+  .sidebar-footer { margin-top: auto; padding-top: 16px; border-top: 1px solid rgba(255,255,255,0.06); }
+  .user-chip { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 8px; }
+  .user-av { width: 32px; height: 32px; border-radius: 8px; background: var(--teal); display: flex; align-items: center; justify-content: center; font-family: 'Syne', sans-serif; font-size: 13px; font-weight: 800; color: #fff; flex-shrink: 0; }
+  .user-info { flex: 1; min-width: 0; }
+  .user-name { font-size: 13px; font-weight: 600; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .user-role { font-size: 11px; color: rgba(255,255,255,0.35); }
+  .logout-btn { background: none; border: none; color: rgba(255,255,255,0.3); cursor: pointer; font-size: 14px; padding: 4px; transition: color 0.2s; }
+  .logout-btn:hover { color: var(--rust); }
+
+  .main { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+  .topbar { display: flex; align-items: center; justify-content: space-between; padding: 20px 32px; background: var(--paper); border-bottom: 1px solid var(--border); flex-shrink: 0; }
+  .page-title { font-family: 'Syne', sans-serif; font-size: 20px; font-weight: 800; color: var(--ink); }
+  .bm-count { display: inline-flex; align-items: center; justify-content: center; background: var(--gold); color: #fff; font-family: 'Syne', sans-serif; font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 20px; margin-left: 10px; }
+
+  .content { flex: 1; overflow-y: auto; padding: 32px; }
+
+  .bm-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
+  .bm-card { background: #fff; border-radius: 14px; border: 1.5px solid var(--border); overflow: hidden; transition: all 0.2s; animation: fadeUp 0.4s ease both; }
+  .bm-card:hover { transform: translateY(-3px); box-shadow: 0 12px 32px rgba(10,10,15,0.08); }
+  .bm-stripe { height: 4px; }
+  .bm-body { padding: 18px 20px; }
+  .bm-meta { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+  .bm-subject { font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 5px; font-family: 'Syne', sans-serif; }
+  .bm-type { font-size: 12px; color: var(--muted); }
+  .bm-title { font-family: 'Syne', sans-serif; font-size: 15px; font-weight: 700; color: var(--ink); margin-bottom: 6px; line-height: 1.3; }
+  .bm-desc { font-size: 13px; color: var(--muted); line-height: 1.5; margin-bottom: 14px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .bm-footer { display: flex; align-items: center; justify-content: space-between; padding-top: 12px; border-top: 1px solid var(--border); }
+  .bm-date { font-size: 11px; color: var(--muted); }
+  .bm-actions { display: flex; gap: 8px; }
+  .btn-view { padding: 7px 14px; background: var(--ink); color: #fff; border: none; border-radius: 7px; font-family: 'Syne', sans-serif; font-size: 12px; font-weight: 700; cursor: pointer; transition: all 0.2s; }
+  .btn-view:hover { background: var(--teal); }
+  .btn-remove { padding: 7px 10px; background: #fff; border: 1.5px solid var(--border); border-radius: 7px; font-size: 13px; cursor: pointer; transition: all 0.2s; }
+  .btn-remove:hover { border-color: var(--rust); background: rgba(201,76,46,0.05); }
+
+  .empty-state { text-align: center; padding: 80px 20px; }
+  .empty-ico { font-size: 56px; margin-bottom: 16px; }
+  .empty-title { font-family: 'Syne', sans-serif; font-size: 22px; font-weight: 800; color: var(--ink); margin-bottom: 8px; }
+  .empty-sub { font-size: 14px; color: var(--muted); margin-bottom: 24px; }
+  .btn-browse { display: inline-flex; padding: 12px 24px; background: var(--ink); color: #fff; border-radius: 10px; font-family: 'Syne', sans-serif; font-size: 14px; font-weight: 700; text-decoration: none; transition: all 0.2s; }
+  .btn-browse:hover { background: var(--teal); }
+
+  .toast { position: fixed; bottom: 28px; right: 28px; background: var(--ink); color: #fff; padding: 12px 20px; border-radius: 10px; font-size: 13px; font-weight: 500; transform: translateY(80px); opacity: 0; transition: all 0.3s; z-index: 100; }
+  .toast.show { transform: translateY(0); opacity: 1; }
+
+  @keyframes fadeUp { from { opacity:0; transform:translateY(16px); } to { opacity:1; transform:translateY(0); } }
+</style>
+</head>
+<body>
+
+<div class="sidebar">
+  <div class="logo-wrap">
+    <div class="logo-ico">📚</div>
+    <div class="logo-text">Edu<span>Vault</span></div>
+  </div>
+  <div class="nav-section">Navigation</div>
+  <a href="dashboard.html" class="nav-item"><span class="nav-ico">🏠</span> Dashboard</a>
+  <a href="categories.html" class="nav-item"><span class="nav-ico">📂</span> Browse Categories</a>
+  <a href="upload.html" class="nav-item"><span class="nav-ico">⬆</span> Upload Resource</a>
+  <a href="bookmarks.html" class="nav-item active"><span class="nav-ico">🔖</span> My Bookmarks</a>
+  <div class="sidebar-footer">
+    <div class="user-chip">
+      <div class="user-av" id="userAv">U</div>
+      <div class="user-info">
+        <div class="user-name" id="userName">Loading…</div>
+        <div class="user-role" id="userRole">Student</div>
+      </div>
+      <button class="logout-btn" onclick="logout()" title="Logout">⏻</button>
+    </div>
+  </div>
+</div>
+
+<div class="main">
+  <div class="topbar">
+    <div>
+      <span class="page-title">My Bookmarks</span>
+      <span class="bm-count" id="bmCount">0</span>
+    </div>
+  </div>
+  <div class="content">
+    <div class="bm-grid" id="bmGrid">
+      <div class="empty-state"><div class="empty-ico">⏳</div><div class="empty-title">Loading…</div></div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"><span id="toastMsg"></span></div>
+
+<script>
+const API = 'https://eduvault-backend-production-2202.up.railway.app/api';
+function getToken() { return localStorage.getItem('ev_token'); }
+if (!getToken()) window.location.href = 'login.html';
+
+const subjectColors = { AI:'#c9a84c', DS:'#2a9d8f', SE:'#c94c2e', DB:'#3b82f6', OS:'#7c3aed', CN:'#059669', ML:'#e11d48', Other:'#6b6b7a' };
+const typeIcon = { PDF:'📄', PPT:'📊', DOC:'📝', DOCX:'📝', PPTX:'📊' };
+
+async function loadBookmarks() {
+  try {
+    const res = await fetch(`${API}/bookmarks`, { headers: { 'Authorization': `Bearer ${getToken()}` } });
+    if (res.status === 401 || res.status === 403) { logout(); return; }
+    const data = await res.json();
+    renderBookmarks(data.bookmarks || []);
+  } catch (e) {
+    console.error('Load bookmarks error:', e);
+  }
+}
+
+function renderBookmarks(bookmarks) {
+  const grid = document.getElementById('bmGrid');
+  document.getElementById('bmCount').textContent = bookmarks.length;
+
+  if (bookmarks.length === 0) {
+    grid.innerHTML = `
+      <div class="empty-state" style="grid-column:1/-1">
+        <div class="empty-ico">🔖</div>
+        <div class="empty-title">No bookmarks yet</div>
+        <div class="empty-sub">Browse resources and bookmark the ones you want to revisit</div>
+        <a href="categories.html" class="btn-browse">Browse Resources</a>
+      </div>`;
+    return;
+  }
+
+  grid.innerHTML = bookmarks.map((r, i) => {
+    const color = subjectColors[r.subject] || '#6b6b7a';
+    const date = new Date(r.bookmarked_at).toLocaleDateString('en-US', { month:'short', day:'numeric', year:'numeric' });
+    return `
+    <div class="bm-card" style="animation-delay:${i*0.05}s" id="card-${r.id}">
+      <div class="bm-stripe" style="background:${color}"></div>
+      <div class="bm-body">
+        <div class="bm-meta">
+          <span class="bm-subject" style="background:${color}15;color:${color}">${r.subject}</span>
+          <span class="bm-type">${typeIcon[r.file_type] || '📄'} ${r.file_type}</span>
+        </div>
+        <div class="bm-title">${r.title}</div>
+        <div class="bm-desc">${r.description}</div>
+        <div class="bm-footer">
+          <div class="bm-date">🔖 Saved ${date}</div>
+          <div class="bm-actions">
+            <button class="btn-remove" onclick="removeBookmark(${r.id})" title="Remove bookmark">🗑</button>
+            <button class="btn-view" onclick="viewResource(${r.id})">View →</button>
+          </div>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+async function removeBookmark(id) {
+  try {
+    const res = await fetch(`${API}/bookmarks/${id}`, {
+      method: 'DELETE',
+      headers: { 'Authorization': `Bearer ${getToken()}` }
+    });
+    if (res.ok) {
+      const card = document.getElementById(`card-${id}`);
+      card.style.opacity = '0'; card.style.transform = 'scale(0.9)'; card.style.transition = 'all 0.3s';
+      setTimeout(() => { card.remove(); loadBookmarks(); }, 300);
+      showToast('Bookmark removed');
+    }
+  } catch (e) { showToast('❌ Could not remove bookmark'); }
+}
+
+function viewResource(id) { window.location.href = `resource.html?id=${id}`; }
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  document.getElementById('toastMsg').textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+function logout() {
+  localStorage.removeItem('ev_token');
+  localStorage.removeItem('ev_user');
+  window.location.href = 'login.html';
+}
+
+window.onload = () => {
+  const stored = localStorage.getItem('ev_user');
+  if (stored) {
+    try {
+      const u = JSON.parse(stored);
+      const name = u.name || u.email.split('@')[0];
+      document.getElementById('userName').textContent = name;
+      document.getElementById('userAv').textContent = name.charAt(0).toUpperCase();
+      document.getElementById('userRole').textContent = u.role ? (u.role.charAt(0).toUpperCase() + u.role.slice(1)) : 'Student';
+    } catch(e) { logout(); }
+  }
+  loadBookmarks();
+};
+</script>
+</body>
+</html>
